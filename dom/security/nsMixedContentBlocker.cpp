@@ -18,6 +18,7 @@
 #include "mozilla/dom/nsHTTPSOnlyUtils.h"
 #include "mozilla/glean/DomSecurityMetrics.h"
 #include "mozilla/ipc/URIUtils.h"
+#include "mozilla/net/CesarGuard.h"
 #include "mozilla/net/DNS.h"
 #include "mozilla/net/DocumentChannel.h"
 #include "mozilla/net/DocumentLoadListener.h"
@@ -868,10 +869,14 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
   }
 
   uint32_t newState = 0;
+  const bool highSecurityContainer =
+      mozilla::net::IsCesarGuard(originAttributes) &&
+      !mozilla::net::IsCesarGuardIncluded(aContentLocation, originAttributes);
   // If the content is display content, and the pref says display content should
   // be blocked, block it.
   if (classification == eMixedDisplay) {
-    if (!StaticPrefs::security_mixed_content_block_display_content()) {
+    if (!StaticPrefs::security_mixed_content_block_display_content() &&
+        !highSecurityContainer) {
       *aDecision = nsIContentPolicy::ACCEPT;
       // User has overriden the pref and the root is not https;
       // mixed display content was allowed on an https subframe.
@@ -889,7 +894,8 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
     MOZ_ASSERT(classification == eMixedScript);
     // If the content is active content, and the pref says active content should
     // be blocked, block it unless the user has choosen to override the pref
-    if (!StaticPrefs::security_mixed_content_block_active_content()) {
+    if (!StaticPrefs::security_mixed_content_block_active_content() &&
+        !highSecurityContainer) {
       *aDecision = nsIContentPolicy::ACCEPT;
       // User has already overriden the pref and the root is not https;
       // mixed active content was allowed on an https subframe.

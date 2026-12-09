@@ -73,6 +73,58 @@ pane-privacy-title3 = Privacy and security
 pane-privacy-section =
     .heading = Privacy and security
 
+pane-sentinel-title = Sentinel Settings
+pane-sentinel-section =
+    .heading = { pane-sentinel-title }
+
+sentinel-cesarguard-group =
+    .heading = CesarGuard (High-Security Containers)
+    .description = Enforce third-party cookie rejection, strict mixed-content blocking, and HTTPS-Only inside marked containers.
+
+cesar-guard-enable-checkbox =
+    .label = Enable CesarGuard perimeter defense
+    .accesskey = C
+
+# Variables:
+#   $containerName (String): The name of the container.
+cesar-guard-container-item =
+    .label = Enable CesarGuard for { $containerName }
+
+cesar-guard-includes-button =
+    .label = Included Sites…
+    .accesskey = I
+
+cesar-guard-includes-window =
+    .title = CesarGuard Included Sites
+    .style = width: 42em; min-height: 30em;
+
+# Variables:
+#   $containerName (String): The name of the container.
+cesar-guard-includes-window-container =
+    .title = CesarGuard Included Sites — { $containerName }
+    .style = width: 42em; min-height: 30em;
+
+cesar-guard-includes-save =
+    .buttonlabelaccept = Save Changes
+    .buttonaccesskeyaccept = S
+
+cesar-guard-includes-desc = Sites listed here are included in the CesarGuard allowlist and skip strict blocking in this container only: third-party cookie rejection, HTTPS-Only, and mixed-content blocking. Per-site storage partitioning still applies.
+
+cesar-guard-includes-add-button =
+    .label = Include Site
+    .accesskey = I
+
+cesar-guard-includes-status-included =
+    .value = Included
+
+cesar-guard-includes-invalid-title = Invalid Address
+
+cesar-guard-includes-invalid-message = Please enter a valid website address.
+
+sentinel-partitioning-group =
+    .heading = Per-Site Storage Partitioning
+    .description = Isolate first-party cookies, DOM storage, and HTTP cache per top-level site inside CesarGuard containers. Made by CoreNameJhay ❤️
+
 pane-ai-controls-title2 = AI controls
   .title = AI controls
 
@@ -706,7 +758,7 @@ about-firefox-header =
 
 update-application-heading =
     .label = { -brand-short-name } updates
-    .description = Updates improve { -brand-short-name }’s speed, stability, and security.
+    .description = Updates keep { -brand-short-name } caffeinated, upright, and guarded by digital bouncer. (mostly lol)
 
 update-application-suppress-prompts-heading =
     .label = Notifications

@@ -23,6 +23,7 @@
 #include "mozilla/dom/Promise-inl.h"
 #include "mozilla/dom/Promise.h"
 #include "mozilla/dom/nsMixedContentBlocker.h"
+#include "mozilla/net/CesarGuard.h"
 #include "mozilla/net/CookieJarSettings.h"
 #include "mozilla/net/CookiePersistentStorage.h"
 #include "mozilla/net/CookiePrivateStorage.h"
@@ -1159,6 +1160,23 @@ CookieStatus CookieService::CheckPrefs(
     COOKIE_LOGFAILURE(!aCookieHeader.IsVoid(), aHostURI, aCookieHeader,
                       "non-content principals cannot get/set cookies");
     return STATUS_REJECTED_WITH_ERROR;
+  }
+
+  // High-security (CesarGuard) containers reject every third-party cookie, even
+  // if the cookie behavior would allow it or storage access was granted.
+  if (aIsForeign && mozilla::net::IsCesarGuard(aOriginAttrs) &&
+      !mozilla::net::IsCesarGuardIncluded(aHostURI, aOriginAttrs)) {
+    COOKIE_LOGFAILURE(!aCookieHeader.IsVoid(), aHostURI, aCookieHeader,
+                      "third-party cookies are blocked in a high-security "
+                      "container");
+    CookieLogging::LogMessageToConsole(
+        aCRC, aHostURI, nsIScriptError::warningFlag, CONSOLE_REJECTION_CATEGORY,
+        "CookieRejectedThirdParty"_ns,
+        AutoTArray<nsString, 1>{
+            NS_ConvertUTF8toUTF16(aCookieHeader),
+        });
+    *aRejectedReason = nsIWebProgressListener::STATE_COOKIES_BLOCKED_FOREIGN;
+    return STATUS_REJECTED;
   }
 
   // check the permission list first; if we find an entry, it overrides

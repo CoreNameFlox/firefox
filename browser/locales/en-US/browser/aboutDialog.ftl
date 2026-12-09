@@ -71,12 +71,12 @@ settings-update-internal-error = Unable to check for updates due to internal err
 #   $channel (String): description of the update channel (e.g. "release", "beta", "nightly" etc.)
 aboutdialog-channel-description = You are currently on the <label data-l10n-name="current-channel">{ $channel }</label> update channel.
 
-warningDesc-version = { -brand-short-name } is experimental and may be unstable.
+warningDesc-version = { -brand-short-name } is in alpha build, very experimental and may be unstable (for now).
 
 aboutdialog-help-user = { -brand-product-name } Help
 aboutdialog-submit-feedback = Submit Feedback
 
-community-exp = <label data-l10n-name="community-exp-mozillaLink">{ -vendor-short-name }</label> is a <label data-l10n-name="community-exp-creditsLink">global community</label> working together to keep the Web open, public and accessible to all.
+community-exp = <label data-l10n-name="community-exp-mozillaLink">{ -vendor-short-name }</label> built this for the <label data-l10n-name="community-exp-creditsLink">communities</label> working together to keep the browser secured, public and accessible to all which i cared of.
 
 community-2 = { -brand-short-name } is designed by <label data-l10n-name="community-mozillaLink">{ -vendor-short-name }</label>, a <label data-l10n-name="community-creditsLink">global community</label> working together to keep the Web open, public and accessible to all.
 

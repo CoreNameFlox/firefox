@@ -176,11 +176,25 @@ static void PopulateTopLevelInfoFromURI(const bool aIsTopLevelDocument,
   }
 }
 
+bool OriginAttributes::IsCesarGuardContainer(uint32_t aUserContextId) {
+  if (aUserContextId == nsIScriptSecurityManager::DEFAULT_USER_CONTEXT_ID ||
+      !StaticPrefs::privacy_container_cesar_security_enabled()) {
+    return false;
+  }
+  return Preferences::GetBool(
+      nsPrintfCString("privacy.container.cesar-security.container-enabled.%u",
+                      aUserContextId)
+          .get(),
+      false);
+}
+
 void OriginAttributes::SetFirstPartyDomain(const bool aIsTopLevelDocument,
                                            nsIURI* aURI, bool aForced) {
+  bool isCesarGuard = IsCesarGuardContainer(mUserContextId);
   PopulateTopLevelInfoFromURI(
-      aIsTopLevelDocument, aURI, false, IsFirstPartyEnabled(), aForced,
-      StaticPrefs::privacy_firstparty_isolate_use_site(),
+      aIsTopLevelDocument, aURI, false, IsFirstPartyEnabled() || isCesarGuard,
+      aForced,
+      StaticPrefs::privacy_firstparty_isolate_use_site() || isCesarGuard,
       &OriginAttributes::mFirstPartyDomain, *this);
 }
 
@@ -193,7 +207,9 @@ void OriginAttributes::SetFirstPartyDomain(const bool aIsTopLevelDocument,
                                            const nsAString& aDomain,
                                            bool aForced) {
   // If the pref is off or this is not a top level load, bail out.
-  if ((!IsFirstPartyEnabled() || !aIsTopLevelDocument) && !aForced) {
+  if (!aForced &&
+      ((!IsFirstPartyEnabled() && !IsCesarGuardContainer(mUserContextId)) ||
+       !aIsTopLevelDocument)) {
     return;
   }
 

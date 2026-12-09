@@ -1,0 +1,93 @@
+<?xml version="1.0"?>
+
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+
+<?csp default-src chrome: resource:; img-src chrome: resource: data:; object-src
+'none'; script-src-attr 'none'; style-src chrome: 'unsafe-inline'; ?>
+
+<window
+  id="CesarGuardIncludedSitesDialog"
+  xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+  xmlns:html="http://www.w3.org/1999/xhtml"
+  data-l10n-id="cesar-guard-includes-window"
+  data-l10n-attrs="title, style"
+  persist="width height"
+>
+  <dialog
+    buttons="accept,cancel"
+    data-l10n-id="cesar-guard-includes-save"
+    data-l10n-attrs="buttonlabelaccept, buttonaccesskeyaccept"
+  >
+    <linkset>
+      <html:link rel="stylesheet" href="chrome://global/skin/global.css" />
+      <html:link
+        rel="stylesheet"
+        href="chrome://browser/content/preferences/dialogs/sitePermissions.css"
+      />
+      <html:link
+        rel="stylesheet"
+        href="chrome://browser/skin/preferences/preferences.css"
+      />
+
+      <html:link
+        rel="localization"
+        href="browser/preferences/permissions.ftl"
+      />
+      <html:link
+        rel="localization"
+        href="browser/preferences/preferences.ftl"
+      />
+    </linkset>
+
+    <script src="chrome://browser/content/preferences/dialogs/cesarGuardIncludedSites.js" />
+
+    <vbox class="contentPane">
+      <description
+        id="cesarGuardIncludedSitesText"
+        data-l10n-id="cesar-guard-includes-desc"
+      />
+      <separator class="thin" />
+      <label id="urlLabel" control="url" data-l10n-id="permissions-address" />
+      <html:moz-input-text id="url" />
+      <html:moz-button-group class="permissions-input-buttons">
+        <html:moz-button
+          id="btnAllow"
+          disabled="true"
+          data-l10n-id="cesar-guard-includes-add-button"
+          type="primary"
+        />
+      </html:moz-button-group>
+      <separator class="thin" />
+      <listheader>
+        <treecol
+          id="siteCol"
+          data-l10n-id="permissions-site-name"
+          style="flex: 3 3 auto; width: 0"
+          data-isCurrentSortCol="true"
+        />
+        <treecol
+          id="statusCol"
+          data-l10n-id="permissions-status"
+          style="flex: 1 1 auto; width: 0"
+        />
+      </listheader>
+      <richlistbox id="permissionsBox" selected="false" />
+    </vbox>
+
+    <html:moz-button-group class="actionButtons">
+      <html:moz-button
+        id="removePermission"
+        disabled="true"
+        data-l10n-id="permissions-remove"
+        size="small"
+      />
+      <html:moz-button
+        id="removeAllPermissions"
+        data-l10n-id="permissions-remove-all"
+        size="small"
+      />
+    </html:moz-button-group>
+  </dialog>
+</window>

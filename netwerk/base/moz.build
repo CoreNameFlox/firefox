@@ -163,6 +163,7 @@ EXPORTS.mozilla += [
 EXPORTS.mozilla.net += [
     "CacheInfoIPCTypes.h",
     "CaptivePortalService.h",
+    "CesarGuard.h",
     "ContentRange.h",
     "Dashboard.h",
     "DashboardTypes.h",
@@ -185,6 +186,7 @@ UNIFIED_SOURCES += [
     "ArrayBufferInputStream.cpp",
     "BackgroundFileSaver.cpp",
     "CaptivePortalService.cpp",
+    "CesarGuard.cpp",
     "ContentRange.cpp",
     "Dashboard.cpp",
     "DefaultURI.cpp",

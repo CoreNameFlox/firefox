@@ -9584,7 +9584,9 @@ nsIPrincipal* nsDocShell::GetInheritedPrincipal(
     attrs = aLoadState->PrincipalToInherit()->OriginAttributesRef();
     // If firstPartyIsolation is not enabled, then PrincipalToInherit should
     // have the same origin attributes with docshell.
-    MOZ_ASSERT_IF(!OriginAttributes::IsFirstPartyEnabled(),
+    MOZ_ASSERT_IF(!OriginAttributes::IsFirstPartyEnabled() &&
+                      !OriginAttributes::IsCesarGuardContainer(
+                          aOriginAttributes.mUserContextId),
                   attrs == aOriginAttributes);
   } else {
     attrs = aOriginAttributes;

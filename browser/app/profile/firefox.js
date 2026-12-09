@@ -31,6 +31,10 @@ pref("extensions.logging.enabled", false);
 // Disables strict compatibility, making addons compatible-by-default.
 pref("extensions.strictCompatibility", false);
 
+// Arm CesarGuard high-security perimeter policy by default
+pref("privacy.container.cesar-security.enabled", true);
+pref("privacy.container.cesar-security.container-enabled.1", true);
+
 pref("extensions.webextOptionalPermissionPrompts", true);
 // If enabled, install origin permission verification happens after addons are downloaded.
 pref("extensions.postDownloadThirdPartyPrompt", true);
@@ -60,7 +64,8 @@ pref("extensions.systemAddon.update.enabled", true);
 
 // Disable add-ons that are not installed by the user in all scopes by default.
 // See the SCOPE constants in AddonManager.sys.mjs for values to use here.
-pref("extensions.autoDisableScopes", 15);
+pref("extensions.autoDisableScopes", 11);
+pref("extensions.installDistroAddons", true);
 // Scopes to scan for changes at startup.
 pref("extensions.startupScanScopes", 0);
 

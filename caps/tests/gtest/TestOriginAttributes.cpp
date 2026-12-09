@@ -190,4 +190,40 @@ TEST(OriginAttributes, FirstPartyDomain_site)
   Preferences::SetBool(SITE_PREF, oldSitePref);
 }
 
+TEST(OriginAttributes, FirstPartyDomain_cesarGuardContainer)
+{
+  bool oldFpiPref = Preferences::GetBool(FPI_PREF);
+  Preferences::SetBool(FPI_PREF, false);
+  bool oldSitePref = Preferences::GetBool(SITE_PREF);
+  Preferences::SetBool(SITE_PREF, false);
+  bool oldEnabledPref =
+      Preferences::GetBool("privacy.container.cesar-security.enabled");
+  Preferences::SetBool("privacy.container.cesar-security.enabled", true);
+  bool oldContainerPref = Preferences::GetBool(
+      "privacy.container.cesar-security.container-enabled.1");
+  Preferences::SetBool("privacy.container.cesar-security.container-enabled.1",
+                       true);
+
+  nsCOMPtr<nsIURI> url;
+  ASSERT_EQ(NS_NewURI(getter_AddRefs(url), "http://www.example.com"_ns), NS_OK);
+
+  OriginAttributes attrs;
+  attrs.mUserContextId = 1;
+  attrs.SetFirstPartyDomain(true, url);
+  EXPECT_TRUE(attrs.mFirstPartyDomain.Equals(u"(http,example.com)"));
+  TestSuffix(attrs);
+
+  OriginAttributes otherContainer;
+  otherContainer.mUserContextId = 2;
+  otherContainer.SetFirstPartyDomain(true, url);
+  EXPECT_TRUE(otherContainer.mFirstPartyDomain.IsEmpty());
+
+  Preferences::SetBool("privacy.container.cesar-security.container-enabled.1",
+                       oldContainerPref);
+  Preferences::SetBool("privacy.container.cesar-security.enabled",
+                       oldEnabledPref);
+  Preferences::SetBool(SITE_PREF, oldSitePref);
+  Preferences::SetBool(FPI_PREF, oldFpiPref);
+}
+
 }  // namespace mozilla

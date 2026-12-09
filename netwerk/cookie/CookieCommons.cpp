@@ -19,6 +19,7 @@
 #include "mozilla/dom/WorkerCommon.h"
 #include "mozilla/dom/WorkerPrivate.h"
 #include "mozilla/dom/nsMixedContentBlocker.h"
+#include "mozilla/net/CesarGuard.h"
 #include "mozilla/net/CookieJarSettings.h"
 #include "nsContentUtils.h"
 #include "nsICookiePermission.h"
@@ -919,6 +920,21 @@ CookieCommons::CheckGlobalAndRetrieveCookiePrincipals(
     cookiePrincipal = aDocument->EffectiveCookiePrincipal();
     if (NS_WARN_IF(!cookiePrincipal) || cookiePrincipal->GetIsNullPrincipal()) {
       return SecurityChecksResult::eSecurityError;
+    }
+
+    // High-security containers never expose cookies to third-party documents.
+    if (IsCesarGuard(cookiePrincipal->OriginAttributesRef()) &&
+        !IsCesarGuardIncluded(cookiePrincipal)) {
+      bool thirdParty = false;
+      if (ThirdPartyUtil* thirdPartyUtil = ThirdPartyUtil::GetInstance()) {
+        if (nsPIDOMWindowInner* innerWindow = aDocument->GetInnerWindow()) {
+          (void)thirdPartyUtil->IsThirdPartyWindow(
+              innerWindow->GetOuterWindow(), nullptr, &thirdParty);
+        }
+      }
+      if (thirdParty) {
+        return SecurityChecksResult::eDoNotContinue;
+      }
     }
 
     if (aDocument->CookieAccessDisabled()) {

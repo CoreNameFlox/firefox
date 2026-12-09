@@ -18539,6 +18539,16 @@
   value: @IS_NIGHTLY_BUILD@
   mirror: always
 
+# Enables the CesarGuard high-security container policies. When enabled,
+# containers marked via
+# "privacy.container.cesar-security.container-enabled.<userContextId>" get
+# third-party cookies rejected, HTTPS-Only upgrades, mixed content blocked and
+# per-site first-party isolation of cookies and storage.
+- name: privacy.container.cesar-security.enabled
+  type: RelaxedAtomicBool
+  value: false
+  mirror: always
+
 # First Party Isolation (double keying), disabled by default.
 - name: privacy.firstparty.isolate
   type: RelaxedAtomicBool

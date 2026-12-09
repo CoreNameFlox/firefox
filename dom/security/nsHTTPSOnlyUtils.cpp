@@ -14,6 +14,7 @@
 #include "mozilla/TimeStamp.h"
 #include "mozilla/extensions/WebExtensionPolicy.h"
 #include "mozilla/glean/DomSecurityMetrics.h"
+#include "mozilla/net/CesarGuard.h"
 #include "mozilla/net/DNS.h"
 #include "nsContentUtils.h"
 #include "nsDNSPrefetch.h"
@@ -57,6 +58,12 @@ nsHTTPSOnlyUtils::UpgradeMode nsHTTPSOnlyUtils::GetUpgradeMode(
 /* static */
 nsHTTPSOnlyUtils::UpgradeMode nsHTTPSOnlyUtils::GetUpgradeMode(
     nsILoadInfo* aLoadInfo) {
+  // High-security containers always enforce HTTPS-Only, regardless of the
+  // global prefs.
+  if (mozilla::net::IsCesarGuard(aLoadInfo->GetOriginAttributes())) {
+    return HTTPS_ONLY_MODE;
+  }
+
   bool isPrivateWin = aLoadInfo->GetOriginAttributes().IsPrivateBrowsing();
   return GetUpgradeMode(isPrivateWin, aLoadInfo->GetSchemelessInput());
 }
@@ -77,6 +84,13 @@ void nsHTTPSOnlyUtils::PotentiallyFireHttpRequestToShortenTimout(
   }
 
   nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsIURI> channelURI;
+  channel->GetURI(getter_AddRefs(channelURI));
+  if (channelURI && mozilla::net::IsCesarGuardIncluded(
+                        channelURI, loadInfo->GetOriginAttributes())) {
+    return;
+  }
+
   UpgradeMode upgradeMode = GetUpgradeMode(loadInfo);
 
   // if neither HTTPS-Only nor HTTPS-First mode is enabled, then there is
@@ -112,12 +126,9 @@ void nsHTTPSOnlyUtils::PotentiallyFireHttpRequestToShortenTimout(
   }
 
   // if it's already an https channel, then there is nothing to do here.
-  nsCOMPtr<nsIURI> channelURI;
-  channel->GetURI(getter_AddRefs(channelURI));
-  if (!channelURI->SchemeIs("http")) {
+  if (!channelURI || !channelURI->SchemeIs("http")) {
     return;
   }
-
   // Upgrades for custom ports may be disabled in that case
   // HTTPS-First only applies to standard ports but HTTPS-Only brute forces
   // all http connections to be https and overrules HTTPS-First. In case
@@ -149,6 +160,11 @@ bool nsHTTPSOnlyUtils::ShouldUpgradeRequest(nsIURI* aURI,
                                             nsILoadInfo* aLoadInfo) {
   // 1. Check if the HTTPS-Only Mode is even enabled, before we do anything else
   if (GetUpgradeMode(aLoadInfo) != HTTPS_ONLY_MODE) {
+    return false;
+  }
+
+  if (mozilla::net::IsCesarGuardIncluded(aURI,
+                                         aLoadInfo->GetOriginAttributes())) {
     return false;
   }
 
@@ -226,6 +242,11 @@ bool nsHTTPSOnlyUtils::ShouldUpgradeWebSocket(nsIURI* aURI,
                                               nsILoadInfo* aLoadInfo) {
   // 1. Check if the HTTPS-Only Mode is even enabled, before we do anything else
   if (GetUpgradeMode(aLoadInfo) != HTTPS_ONLY_MODE) {
+    return false;
+  }
+
+  if (mozilla::net::IsCesarGuardIncluded(aURI,
+                                         aLoadInfo->GetOriginAttributes())) {
     return false;
   }
 

@@ -439,6 +439,12 @@ const CONFIG_PANES = Object.freeze({
       "chrome://browser/content/preferences/config/passwords-autofill.mjs",
     visible: () => srdSectionEnabled("passwordsAutofill"),
   },
+  sentinel: {
+    l10nId: "pane-sentinel-section",
+    iconSrc: "chrome://browser/skin/preferences/category-privacy-security.svg",
+    groupIds: ["cesarGuard", "storagePartitioning"],
+    module: "chrome://browser/content/preferences/config/sentinel.mjs",
+  },
   privacy: {
     l10nId: "pane-privacy-section",
     iconSrc: "chrome://browser/skin/preferences/category-privacy-security.svg",

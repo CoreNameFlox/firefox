@@ -151,6 +151,10 @@ class OriginAttributes : public dom::OriginAttributesDictionary {
     return StaticPrefs::privacy_firstparty_isolate();
   }
 
+  // Whether aUserContextId names a CesarGuard high-security container, which
+  // gets per-site first-party isolation even when the global FPI pref is off.
+  static bool IsCesarGuardContainer(uint32_t aUserContextId);
+
   // check if the access of window.opener across different FPDs is restricted.
   // We only restrict the access of window.opener when first party isolation
   // is enabled and "privacy.firstparty.isolate.restrict_opener_access" is on.
