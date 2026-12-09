@@ -54,6 +54,7 @@ already_AddRefed<gfx::SourceSurface> GetAndroidImageReaderSurfaceForCanvas(
 
 class AndroidHardwareBuffer;
 class AndroidImageConsumer;
+class AndroidImageReader;
 class SurfaceDescriptorAndroidHardwareBuffer;
 class TextureImageTextureSourceOGL;
 class GLTextureSource;
@@ -271,38 +272,6 @@ class GLTextureSource : public DataTextureSource, public TextureSourceOGL {
   gfx::SurfaceFormat mFormat;
 };
 
-class GLTextureHost : public TextureHost {
- public:
-  GLTextureHost(TextureFlags aFlags, GLuint aTextureHandle, GLenum aTarget,
-                GLsync aSync, gfx::IntSize aSize, bool aHasAlpha);
-
-  virtual ~GLTextureHost();
-
-  // We don't own anything.
-  void DeallocateDeviceData() override {}
-
-  gfx::SurfaceFormat GetFormat() const override;
-
-  already_AddRefed<gfx::DataSourceSurface> GetAsSurface(
-      gfx::DataSourceSurface* aSurface) override {
-    return nullptr;  // XXX - implement this (for MOZ_DUMP_PAINTING)
-  }
-
-  gl::GLContext* gl() const;
-
-  gfx::IntSize GetSize() const override { return mSize; }
-
-  const char* Name() override { return "GLTextureHost"; }
-
- protected:
-  const GLuint mTexture;
-  const GLenum mTarget;
-  GLsync mSync;
-  const gfx::IntSize mSize;
-  const bool mHasAlpha;
-  RefPtr<GLTextureSource> mTextureSource;
-};
-
 ////////////////////////////////////////////////////////////////////////
 // SurfaceTexture
 
@@ -417,7 +386,7 @@ class SurfaceTextureHost : public TextureHost {
 class AndroidHardwareBufferTextureSource : public TextureSource,
                                            public TextureSourceOGL {
  public:
-  AndroidHardwareBufferTextureSource(
+  static already_AddRefed<AndroidHardwareBufferTextureSource> Create(
       TextureSourceProvider* aProvider,
       AndroidHardwareBuffer* aAndroidHardwareBuffer, gfx::SurfaceFormat aFormat,
       GLenum aWrapMode, gfx::IntSize aSize);
@@ -443,8 +412,12 @@ class AndroidHardwareBufferTextureSource : public TextureSource,
 
   gl::GLContext* gl() const { return mGL; }
 
- protected:
-  virtual ~AndroidHardwareBufferTextureSource();
+ private:
+  AndroidHardwareBufferTextureSource(
+      TextureSourceProvider* aProvider,
+      AndroidHardwareBuffer* aAndroidHardwareBuffer, gfx::SurfaceFormat aFormat,
+      GLenum aWrapMode, gfx::IntSize aSize);
+  ~AndroidHardwareBufferTextureSource() override;
 
   bool EnsureEGLImage();
   void DestroyEGLImage();
@@ -486,11 +459,6 @@ class AndroidHardwareBufferTextureHost : public TextureHost {
   gl::GLContext* gl() const;
 
   const char* Name() override { return "AndroidHardwareBufferTextureHost"; }
-
-  AndroidHardwareBufferTextureHost* AsAndroidHardwareBufferTextureHost()
-      override {
-    return this;
-  }
 
   void CreateRenderTexture(
       const wr::ExternalImageId& aExternalImageId) override;
@@ -613,10 +581,14 @@ class AndroidImageReaderImageTextureHost : public TextureHost {
   SurfaceDescriptor GetSurfaceDescriptor() override;
 
   const AndroidImageReaderImageDescriptor mDescriptor;
-  const layers::GpuProcessAndroidImageReaderId mImageReaderId;
   const layers::AndroidMediaCodecFrameId mFrameId;
   const gfx::IntSize mSize;
   const gfx::SurfaceFormat mFormat;
+
+ private:
+  // Taken when the descriptor arrives, so the reader and its cached frame
+  // stay alive after decoder shutdown. The render texture host shares it.
+  const RefPtr<AndroidImageReader> mImageReader;
 };
 
 #endif  // MOZ_WIDGET_ANDROID

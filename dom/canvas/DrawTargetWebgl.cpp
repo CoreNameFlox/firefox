@@ -602,6 +602,15 @@ bool SharedContextWebgl::Initialize() {
     mUseUploadBuffer = false;
   }
 
+  // Disable PBO upload path on Qualcomm GPUs on Android due to broken uploads
+  // into shared textures, which show the image uploaded after them or nothing.
+  // Broken on Adreno 710 and 830 with recent drivers, fine on Adreno 620 with
+  // an older driver. It is unknown whether the GPU generation or the driver
+  // version matters, so this applies to all Qualcomm GPUs. See bug 2103000.
+  if (kIsAndroid && initResult.vendor == gl::GLVendor::Qualcomm) {
+    mUseUploadBuffer = false;
+  }
+
   if (kIsMacOS) {
     mRasterizationTruncates = initResult.vendor == gl::GLVendor::ATI;
   }
@@ -3827,6 +3836,8 @@ bool SharedContextWebgl::BlurRectPass(
         int(ceil(aDestRect.width)) + blurRadius.width * 2,
         aHorizontal ? bounds.height
                     : int(ceil(aDestRect.height)) + blurRadius.height * 2);
+    // Add a transparent border.
+    targetSize += IntSize(2, 2);
     viewportSize = targetSize;
     // Blur filters need to render to a color target, whereas shadows will only
     // sample alpha.
@@ -3873,9 +3884,9 @@ bool SharedContextWebgl::BlurRectPass(
     xformRect = Rect(IntRect(IntPoint(), viewportSize));
   } else {
     // If doing a final composite, then render to the requested rectangle,
-    // inflated for the blurred margin pixels.
+    // inflated for the blurred margin and transparent border pixels.
     xformRect = aDestRect;
-    xformRect.Inflate(Size(blurRadius));
+    xformRect.Inflate(Size(blurRadius + IntSize(1, 1)));
   }
   Array<float, 4> xformData = {xformRect.width, xformRect.height, xformRect.x,
                                xformRect.y};

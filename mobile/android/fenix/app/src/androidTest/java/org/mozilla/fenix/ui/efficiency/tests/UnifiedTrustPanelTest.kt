@@ -63,7 +63,6 @@ class UnifiedTrustPanelTest : BaseTest() {
     }
 
     // TestRail link: https://mozilla.testrail.io/index.php?/cases/view/3186721
-    // Converted from legacy UnifiedTrustPanelTest.verifyInsecurePageConnectionFromQuickSettingsWithTrackersTest
     @SmokeTest
     @Test
     fun verifyInsecurePageConnectionFromQuickSettingsWithTrackersTest() {
@@ -107,7 +106,6 @@ class UnifiedTrustPanelTest : BaseTest() {
     }
 
     // TestRail link: https://mozilla.testrail.io/index.php?/cases/view/3186714
-    // Converted from legacy UnifiedTrustPanelTest.verifyClearCookiesAndSiteDataFromQuickSettingsInCustomTabsTest
     @SmokeTest
     @Test
     fun verifyClearCookiesAndSiteDataFromQuickSettingsInCustomTabsTest() {
@@ -121,8 +119,6 @@ class UnifiedTrustPanelTest : BaseTest() {
     }
 
     // TestRail link: https://mozilla.testrail.io/index.php?/cases/view/3186711
-    // Converted from legacy
-    // UnifiedTrustPanelTest.verifyInsecurePageConnectionFromQuickSettingsWithNoTrackersInCustomTabsTest
     @SmokeTest
     @Test
     fun verifyInsecurePageConnectionFromQuickSettingsWithNoTrackersInCustomTabsTest() {

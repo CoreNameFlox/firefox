@@ -75,6 +75,10 @@ void MacroAssembler::load32SignExtendToPtr(const Address& src, Register dest) {
   movslq(Operand(src), dest);
 }
 
+void MacroAssembler::load32ZeroExtendToPtr(const Address& src, Register dest) {
+  load32(src, dest);
+}
+
 // ===============================================================
 // Logical instructions
 
@@ -834,10 +838,30 @@ void MacroAssembler::branchPtr(Condition cond, const AbsoluteAddress& lhs,
                                ImmWord rhs, Label* label) {
   if (X86Encoding::IsAddressImmediate(lhs.addr)) {
     branchPtrImpl(cond, Operand(lhs), rhs, label);
-  } else {
-    ScratchRegisterScope scratch(*this);
-    mov(ImmPtr(lhs.addr), scratch);
+    return;
+  }
+
+  ScratchRegisterScope scratch(*this);
+  mov(ImmPtr(lhs.addr), scratch);
+  if (intptr_t(rhs.value) == int32_t(rhs.value)) {
     branchPtrImpl(cond, Operand(scratch, 0x0), rhs, label);
+    return;
+  }
+
+  // The scratch register holds the address, so it can't also hold the
+  // immediate. Compare the two halves instead. These are two separate loads,
+  // so the location must not be written concurrently.
+  MOZ_RELEASE_ASSERT(cond == Equal || cond == NotEqual);
+  Imm32 low(int32_t(rhs.value));
+  Imm32 high(int32_t(rhs.value >> 32));
+  if (cond == NotEqual) {
+    branch32(NotEqual, Address(scratch, 0), low, label);
+    branch32(NotEqual, Address(scratch, 4), high, label);
+  } else {
+    Label notEqual;
+    branch32(NotEqual, Address(scratch, 0), low, &notEqual);
+    branch32(Equal, Address(scratch, 4), high, label);
+    bind(&notEqual);
   }
 }
 
@@ -984,8 +1008,12 @@ void MacroAssembler::branchTestNullOrUndefined(Condition cond,
   MOZ_ASSERT(cond == Equal || cond == NotEqual);
   ScratchRegisterScope scratch(*this);
   movq(value.valueReg(), scratch);
-  shrq(Imm32(JS::detail::ValueNullOrUndefinedShift), scratch);
-  cmp32(scratch, Imm32(JS::detail::ValueNullOrUndefinedBits));
+  // Shift arithmetically so that the bits fit an 8-bit immediate, as in
+  // ImmTag.
+  sarq(Imm32(JS::detail::ValueNullOrUndefinedShift), scratch);
+  cmp32(scratch,
+        Imm32(SignExtendTagBits(JS::detail::ValueNullOrUndefinedBits,
+                                64 - JS::detail::ValueNullOrUndefinedShift)));
   j(cond, label);
 }
 

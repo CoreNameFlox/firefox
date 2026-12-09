@@ -16,14 +16,8 @@ const { GeneratedWidgetsProvider } = ChromeUtils.importESModule(
 const { WidgetManager } = ChromeUtils.importESModule(
   "moz-src:///toolkit/components/widgets/WidgetManager.sys.mjs"
 );
-const { MockEngineManager } = ChromeUtils.importESModule(
-  "resource://testing-common/AIWindowTestUtils.sys.mjs"
-);
 const { PURPOSES } = ChromeUtils.importESModule(
   "moz-src:///browser/components/aiwindow/models/Utils.sys.mjs"
-);
-const { openAIEngine } = ChromeUtils.importESModule(
-  "moz-src:///browser/components/aiwindow/models/openAIEngine.sys.mjs"
 );
 
 const ZipReader = Components.Constructor(
@@ -31,8 +25,6 @@ const ZipReader = Components.Constructor(
   "nsIZipReader",
   "open"
 );
-
-const PROVIDER_PREF = "extensions.widgets.generated.enabled";
 
 const LOCAL_PROMPT_PREF = "browser.widgets.generated.localPrompt";
 
@@ -77,7 +69,7 @@ async function generate(
   { generator = WidgetGenerator, ...options },
   ...responses
 ) {
-  let [path] = await Promise.all([
+  let [{ path }] = await Promise.all([
     generator.generate(options),
     answer(...responses),
   ]);
@@ -134,7 +126,7 @@ async function localPrompt() {
 
 function simulateEditFileResponse(...edits) {
   return {
-    finalOutput: "",
+    text: "",
     toolCalls: edits.map((edit, index) => ({
       id: `call-edit-${index}`,
       type: "function",
@@ -145,7 +137,7 @@ function simulateEditFileResponse(...edits) {
 
 function simulateReadFileResponse(...paths) {
   return {
-    finalOutput: "",
+    text: "",
     toolCalls: paths.map((path, index) => ({
       id: `call-read-${index}`,
       type: "function",
@@ -159,7 +151,7 @@ function simulateReadFileResponse(...paths) {
 
 function simulateDeleteFileResponse(...paths) {
   return {
-    finalOutput: "",
+    text: "",
     toolCalls: paths.map((path, index) => ({
       id: `call-delete-${index}`,
       type: "function",
@@ -173,7 +165,7 @@ function simulateDeleteFileResponse(...paths) {
 
 function simulateDeclineRequestResponse(args) {
   return {
-    finalOutput: "",
+    text: "",
     toolCalls: [
       {
         id: "call-decline",
@@ -208,19 +200,9 @@ async function openNewTab() {
 }
 
 add_setup(async function () {
-  mockEngine = new MockEngineManager();
-  // The widget-generation service takes no `purpose`. MockEngineManager finds
-  // engines by purpose, so the tests add one.
-  build = sinon.stub(openAIEngine, "build").callsFake(options =>
-    build.wrappedMethod.call(openAIEngine, {
-      ...options,
-      purpose: PURPOSES.WIDGET_GENERATION,
-    })
-  );
-  await setGeneratorRecords();
+  ({ mockEngine, build } = await mockWidgetCreation());
   await SpecialPowers.pushPrefEnv({
     set: [
-      [PROVIDER_PREF, true],
       [`${NEW_TAB_BRANCH}feeds.discoverystreamfeed`, true],
       [`${NEW_TAB_BRANCH}discoverystream.endpoints`, "data:"],
       [
@@ -236,12 +218,7 @@ add_setup(async function () {
       ["browser.newtab.preload", false],
     ],
   });
-  NewTabPagePreloading.removePreloadedBrowser(window);
-
-  registerCleanupFunction(async () => {
-    build.restore();
-    mockEngine.cleanupMocks();
-  });
+  BrowserTestUtils.removePreloadedBrowser(gBrowser);
 });
 
 add_task(async function test_the_model_writes_the_files() {
@@ -259,6 +236,8 @@ add_task(async function test_the_model_writes_the_files() {
   ).content;
   Assert.equal(content, PROMPT, "Request");
   Assert.equal(asked.request.token, "mock-fxa-token", "Account token");
+  Assert.ok(asked.request.streamOptions?.enabled, "Streamed");
+  Assert.ok(asked.request.chatId, "Chat id");
   let written = simulateWriteFileResponse(FILES);
   asked.respond(written);
   let replayed = await mockEngine.captureRequest({
@@ -280,8 +259,9 @@ add_task(async function test_the_model_writes_the_files() {
     ],
     "Writes replayed"
   );
+  Assert.equal(replayed.request.chatId, asked.request.chatId, "Same chat id");
   replayed.respond("Done.");
-  cleanup(await making);
+  cleanup((await making).path);
 });
 
 add_task(async function test_the_zip_file_goes_to_the_generator_directory() {
@@ -346,7 +326,7 @@ add_task(async function test_a_reply_without_files_is_rejected() {
 add_task(async function test_an_unknown_tool_is_answered_with_the_error() {
   let making = generate({ prompt: PROMPT });
   await answer({
-    finalOutput: "",
+    text: "",
     toolCalls: [
       {
         id: "call-rename",
@@ -379,7 +359,7 @@ add_task(async function test_an_unknown_tool_is_answered_with_the_error() {
 add_task(async function test_arguments_that_are_not_an_object_are_answered() {
   let making = generate({ prompt: PROMPT });
   await answer({
-    finalOutput: "",
+    text: "",
     toolCalls: [
       {
         id: "call-write",
@@ -576,7 +556,7 @@ add_task(async function test_an_unknown_decline_kind_is_answered() {
 });
 
 add_task(async function test_a_signed_out_account_is_an_auth_error() {
-  let [, getToken] = mockEngine.mocks;
+  let { getToken } = mockEngine;
   getToken.resolves(null);
   await Assert.rejects(
     WidgetGenerator.generate({ prompt: PROMPT }),
@@ -590,7 +570,7 @@ add_task(async function test_a_blocked_row_is_a_blocked_error() {
   await SpecialPowers.pushPrefEnv({
     set: [["browser.ai.control.generatedWidgets", "blocked"]],
   });
-  let [, getToken] = mockEngine.mocks;
+  let { getToken } = mockEngine;
   getToken.resetHistory();
   try {
     await Assert.rejects(
@@ -664,7 +644,7 @@ add_task(async function test_the_custom_endpoint_needs_no_account() {
   await SpecialPowers.pushPrefEnv({
     set: [["browser.widgets.generated.customEndpoint", "http://localhost:1/"]],
   });
-  let [, getToken] = mockEngine.mocks;
+  let { getToken } = mockEngine;
   getToken.resetHistory();
   try {
     let files = readZip(
@@ -700,7 +680,7 @@ add_task(async function test_the_custom_endpoint_is_still_blocked() {
 });
 
 add_task(async function test_blocking_during_setup_sends_no_request() {
-  let [, getToken] = mockEngine.mocks;
+  let { getToken } = mockEngine;
   await SpecialPowers.pushPrefEnv({
     set: [["browser.ai.control.generatedWidgets", "available"]],
   });
@@ -796,7 +776,7 @@ add_task(async function test_only_this_major_version_is_read() {
   });
   respond(simulateWriteFileResponse(FILES));
   await answer("Done.");
-  cleanup(await generating);
+  cleanup((await generating).path);
   Assert.equal(
     withoutDate(request.args.find(message => message.role == "system").content),
     "Newer",
@@ -826,8 +806,10 @@ add_task(async function test_the_pref_forces_the_local_prompt() {
 
 add_task(async function test_a_failed_request_is_a_service_error() {
   let generating = WidgetGenerator.generate({ prompt: PROMPT });
-  await mockEngine.captureRequest({ purpose: PURPOSES.WIDGET_GENERATION });
-  mockEngine.rejectAllRequests();
+  const { reject } = await mockEngine.captureRequest({
+    purpose: PURPOSES.WIDGET_GENERATION,
+  });
+  reject(new Error("Request failed"));
   await Assert.rejects(
     generating,
     error => error.code == GENERATION_ERRORS.SERVICE,
@@ -867,7 +849,7 @@ add_task(async function test_a_rejected_request_has_its_service_code() {
 });
 
 add_task(async function test_an_aborted_signal_ends_generation() {
-  let [createEngine, getToken] = mockEngine.mocks;
+  let { createEngine, getToken } = mockEngine;
   createEngine.resetHistory();
   let controller = new AbortController();
   getToken.callsFake(async () => {
@@ -887,7 +869,7 @@ add_task(async function test_an_aborted_signal_ends_generation() {
     prompt: PROMPT,
     signal: controller.signal,
   });
-  await mockEngine.captureRequest({
+  let pending = await mockEngine.captureRequest({
     purpose: PURPOSES.WIDGET_GENERATION,
   });
   controller.abort();
@@ -896,6 +878,7 @@ add_task(async function test_an_aborted_signal_ends_generation() {
     error => error.name == "AbortError",
     "Aborted while generating"
   );
+  pending.respond("A late reply.");
 });
 
 add_task(async function test_one_creation_is_pending_at_a_time() {
@@ -959,7 +942,7 @@ add_task(async function test_a_failed_creation_is_cleared() {
 
 add_task(async function test_cancel_rejects_during_a_turn() {
   let creating = WidgetCreator.create({ prompt: PROMPT });
-  await mockEngine.captureRequest({
+  let pending = await mockEngine.captureRequest({
     purpose: PURPOSES.WIDGET_GENERATION,
   });
   let listener = sinon.spy();
@@ -970,6 +953,7 @@ add_task(async function test_cancel_rejects_during_a_turn() {
     error => error.name == "AbortError",
     "Canceled"
   );
+  pending.respond("A late reply.");
   WidgetCreator.removeEventListener("WidgetCreator:Error", listener);
   ok(listener.notCalled, "No error event");
   is(WidgetCreator.pending, null, "Cleared");
@@ -982,7 +966,7 @@ add_task(async function test_cancel_after_generating_skips_the_install() {
     .callsFake(async () => {
       await TestUtils.waitForTick();
       WidgetCreator.cancel();
-      return "widget.zip";
+      return { path: "widget.zip" };
     });
   let install = sinon.spy(GeneratedWidgetsProvider, "install");
   try {
@@ -1090,7 +1074,7 @@ add_task(async function test_an_incomplete_widget_fails_validation() {
 });
 
 add_task(async function test_a_long_prompt_is_rejected() {
-  let [createEngine, getToken] = mockEngine.mocks;
+  let { createEngine, getToken } = mockEngine;
   createEngine.resetHistory();
   getToken.resetHistory();
   await Assert.rejects(

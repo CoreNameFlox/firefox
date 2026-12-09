@@ -376,6 +376,15 @@
       "chrome://browser/content/preferences/config/notification-permissions.mjs": [
         "../../../browser/components/preferences/config/notification-permissions.mjs"
       ],
+      "chrome://browser/content/preferences/settings/aiFeatures.mjs": [
+        "../../../browser/components/preferences/settings/aiFeatures.mjs"
+      ],
+      "chrome://browser/content/preferences/settings/passwords.mjs": [
+        "../../../browser/components/preferences/settings/passwords.mjs"
+      ],
+      "chrome://browser/content/preferences/settings/permissions.mjs": [
+        "../../../browser/components/preferences/settings/permissions.mjs"
+      ],
       "chrome://browser/content/preferences/widgets/nav-notice.mjs": [
         "../../../browser/components/preferences/widgets/nav-notice/nav-notice.mjs"
       ],
@@ -822,9 +831,6 @@
       ],
       "chrome://global/content/ml/StopWords.sys.mjs": [
         "../../../toolkit/components/ml/content/nlp/StopWords.sys.mjs"
-      ],
-      "chrome://global/content/ml/backends/LlamaCppPipeline.mjs": [
-        "../../../toolkit/components/ml/content/backends/LlamaCppPipeline.mjs"
       ],
       "chrome://global/content/ml/backends/ONNXPipeline.mjs": [
         "../../../toolkit/components/ml/content/backends/ONNXPipeline.mjs"
@@ -5833,9 +5839,6 @@
       "resource://gre/modules/ContentDispatchChooser.sys.mjs": [
         "../../../toolkit/mozapps/handling/ContentDispatchChooser.sys.mjs"
       ],
-      "resource://gre/modules/CrashMonitor.sys.mjs": [
-        "../../../toolkit/components/crashmonitor/CrashMonitor.sys.mjs"
-      ],
       "resource://gre/modules/CrashService.sys.mjs": [
         "../../../toolkit/components/crashes/CrashService.sys.mjs"
       ],
@@ -6430,9 +6433,6 @@
       "resource://gre/modules/RustSharedRemoteSettingsService.sys.mjs": [
         "../../../toolkit/modules/RustSharedRemoteSettingsService.sys.mjs"
       ],
-      "resource://gre/modules/SafeBrowsing.sys.mjs": [
-        "../../../toolkit/components/url-classifier/SafeBrowsing.sys.mjs"
-      ],
       "resource://gre/modules/SandboxUtils.sys.mjs": [
         "../../../security/sandbox/common/SandboxUtils.sys.mjs"
       ],
@@ -6553,14 +6553,8 @@
       "resource://gre/modules/UpdateTelemetry.sys.mjs": [
         "../../../toolkit/mozapps/update/UpdateTelemetry.sys.mjs"
       ],
-      "resource://gre/modules/UpdateTimerManager.sys.mjs": [
-        "../../../toolkit/components/timermanager/UpdateTimerManager.sys.mjs"
-      ],
       "resource://gre/modules/UpdateUtils.sys.mjs": [
         "../../../toolkit/modules/UpdateUtils.sys.mjs"
-      ],
-      "resource://gre/modules/UrlClassifierRemoteSettingsService.sys.mjs": [
-        "../../../toolkit/components/url-classifier/UrlClassifierRemoteSettingsService.sys.mjs"
       ],
       "resource://gre/modules/UrlUtils.sys.mjs": [
         "../../../toolkit/modules/UrlUtils.sys.mjs"
@@ -6651,21 +6645,6 @@
       ],
       "resource://gre/modules/backgroundtasks/dbg-actors.js": [
         "../../../toolkit/components/backgroundtasks/dbg-actors.js"
-      ],
-      "resource://gre/modules/components-utils/FilterExpressions.sys.mjs": [
-        "../../../toolkit/components/utils/FilterExpressions.sys.mjs"
-      ],
-      "resource://gre/modules/components-utils/JsonSchemaValidator.sys.mjs": [
-        "../../../toolkit/components/utils/JsonSchemaValidator.sys.mjs"
-      ],
-      "resource://gre/modules/components-utils/Sampling.sys.mjs": [
-        "../../../toolkit/components/utils/Sampling.sys.mjs"
-      ],
-      "resource://gre/modules/components-utils/WindowsInstallsInfo.sys.mjs": [
-        "../../../toolkit/components/utils/WindowsInstallsInfo.sys.mjs"
-      ],
-      "resource://gre/modules/components-utils/mozjexl.sys.mjs": [
-        "../../../toolkit/components/utils/mozjexl.sys.mjs"
       ],
       "resource://gre/modules/handlers/HandlerList.sys.mjs": [
         "../../../uriloader/exthandler/HandlerList.sys.mjs"
@@ -6849,12 +6828,6 @@
       ],
       "resource://messaging-system/lib/Logger.sys.mjs": [
         "../../../toolkit/components/messaging-system/lib/Logger.sys.mjs"
-      ],
-      "resource://messaging-system/lib/MessagingSystemAllowlists.sys.mjs": [
-        "../../../toolkit/components/messaging-system/lib/MessagingSystemAllowlists.sys.mjs"
-      ],
-      "resource://messaging-system/lib/MessagingSystemBlocklists.sys.mjs": [
-        "../../../toolkit/components/messaging-system/lib/MessagingSystemBlocklists.sys.mjs"
       ],
       "resource://messaging-system/lib/SpecialMessageActions.sys.mjs": [
         "../../../toolkit/components/messaging-system/lib/SpecialMessageActions.sys.mjs"
@@ -7579,6 +7552,9 @@
       "resource://testing-common/MockFilePicker.sys.mjs": [
         "../../../testing/specialpowers/content/MockFilePicker.sys.mjs"
       ],
+      "resource://testing-common/MockOpenAIServer.sys.mjs": [
+        "../../../browser/components/aiwindow/ui/test/MockOpenAIServer.sys.mjs"
+      ],
       "resource://testing-common/MockPromptCollection.sys.mjs": [
         "../../../testing/specialpowers/content/MockPromptCollection.sys.mjs"
       ],
@@ -7855,7 +7831,7 @@
       "resource://gre/modules/CrashManager.sys.mjs": [
         "../../../toolkit/components/crashes/CrashManager.in.sys.mjs"
       ],
-      "resource://gre/modules/components-utils/ClientEnvironment.sys.mjs": [
+      "moz-src:///toolkit/components/utils/ClientEnvironment.sys.mjs": [
         "../../../toolkit/components/utils/ClientEnvironment.sys.mjs"
       ],
       "resource://passwordmgr/passwordstorage.sys.mjs": [

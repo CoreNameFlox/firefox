@@ -4716,6 +4716,27 @@ preferences:
     metadata:
       tags:
         - Settings
+  open_links_in_video_sharing:
+    type: string
+    lifetime: application
+    description: |
+      The user's preference for opening links to video sharing sites in their app.
+      "ask_before_opening", "always" or "never".
+      default: "never"
+    send_in_pings:
+      - metrics
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2083210
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D347960
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never
+    metadata:
+      tags:
+        - Settings
   user_theme:
     type: string
     lifetime: application
@@ -5977,11 +5998,19 @@ sync_auth:
           Whether this install was attributed to the pairing campaign marker
           (`pairing-signin-prompt.campaign-utm-content`).
         type: boolean
+      entrypoint:
+        description: |
+          Where the pairing link was opened from: `intent` when it was opened from outside the app
+          (for example, from the system camera), or `url_bar_qr_scanner` when it was scanned with
+          the QR code scanner in the URL bar.
+        type: string
     bugs:
       - https://bugzilla.mozilla.org/show_bug.cgi?id=2068232
       - https://bugzilla.mozilla.org/show_bug.cgi?id=2095573
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2097260
     data_reviews:
       - https://phabricator.services.mozilla.com/D334605
+      - https://github.com/mozilla-firefox/firefox/pull/474
     data_sensitivity:
       - interaction
     notification_emails:
@@ -7482,6 +7511,62 @@ tabs_tray:
       - https://bugzilla.mozilla.org/show_bug.cgi?id=2029221
     data_reviews:
       - https://bugzilla.mozilla.org/show_bug.cgi?id=2029221
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never
+
+  tab_group_strip_new_tab:
+    type: event
+    description: |
+      Fired when a user taps the new tab button in the tab group strip.
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2090103
+    data_reviews:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2090103
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never
+
+  tab_group_strip_tab_clicked:
+    type: event
+    description: |
+      Fired when a user taps a tab in the tab group strip.
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2090103
+    data_reviews:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2090103
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never
+
+  tab_group_strip_expanded:
+    type: event
+    description: |
+      Fired when a user taps the expand button in the tab group strip.
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2090103
+    data_reviews:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2090103
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never
+
+  tab_group_strip_scrolled:
+    type: event
+    description: |
+      Fired when a user horizontally scrolls the tab group strip while not all tabs are visible.
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2090103
+    data_reviews:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2090103
     data_sensitivity:
       - interaction
     notification_emails:
@@ -9013,9 +9098,17 @@ media_state:
   picture_in_picture:
     type: event
     description: |
-      Video set to picture in picture mode.
+      Video set to picture in picture mode. Also look at `pip` event for more details.
+    extra_keys:
+      source:
+        description: |
+          How the user entered picture in picture: 'address_bar' for the
+          address bar button, or 'fullscreen' for leaving the app while a
+          video plays fullscreen.
+        type: string
     bugs:
       - https://github.com/mozilla-mobile/fenix/issues/15368
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092308
     data_reviews:
       - https://github.com/mozilla-mobile/fenix/pull/16833
       - https://github.com/mozilla-mobile/fenix/pull/19924#issuecomment-861423789
@@ -9023,6 +9116,110 @@ media_state:
       - https://github.com/mozilla-mobile/fenix/pull/23453#issuecomment-1024694220
       - https://github.com/mozilla-mobile/fenix/pull/28502
       - https://github.com/mozilla-mobile/firefox-android/pull/4039
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092308
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never
+    metadata:
+      tags:
+        - Media
+
+pip:
+  icon_displayed:
+    type: event
+    description: |
+      The picture in picture button was shown in the address bar, as a video
+      was detected in the selected tab. If reader mode was available on the
+      page and then goes away, the button showing up may not be recorded
+      right away. It is also not recorded when switching to a tab with a
+      video, if the button was already shown on the previous tab.
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092308
+    data_reviews:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092308
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never
+    metadata:
+      tags:
+        - Media
+
+  icon_tapped:
+    type: event
+    description: |
+      The user tapped the picture in picture button in the address bar to
+      open a picture in picture window.
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092308
+    data_reviews:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092308
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never
+    metadata:
+      tags:
+        - Media
+
+  app_foregrounded:
+    type: event
+    description: |
+      The user brought the app to foreground while a picture in picture
+      window was open, including by expanding the window while the app was in
+      the background.
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092308
+    data_reviews:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092308
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never
+    metadata:
+      tags:
+        - Media
+
+  window_expanded:
+    type: event
+    description: |
+      The user expanded the picture in picture window back to its tab.
+    extra_keys:
+      app_foreground:
+        description: |
+          Whether app was in the foreground when the window was expanded.
+        type: boolean
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092308
+    data_reviews:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092308
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never
+    metadata:
+      tags:
+        - Media
+
+  window_dismissed:
+    type: event
+    description: |
+      The user closed the picture in picture window.
+    extra_keys:
+      app_foreground:
+        description: |
+          Whether app was in the foreground when the window was closed.
+        type: boolean
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092308
+    data_reviews:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092308
     data_sensitivity:
       - interaction
     notification_emails:
@@ -11290,23 +11487,23 @@ customize_menu:
         description: |
           Comma separated names of the items the screen lists as shown, from top to bottom, as one flat list where the
           shown items inside More come right after More (1-based placement by position). More is listed even when none
-          of its items is shown. Each name is one of: find_in_page, desktop_site, extensions, more, translate,
-          summarize_page, move_to_normal_tabs, report_broken_site, shortcut, add_to_home_screen, tab_group,
+          of its items is shown. Each name is one of: bookmark, find_in_page, desktop_site, extensions, more,
+          translate, summarize_page, move_to_normal_tabs, report_broken_site, shortcut, add_to_home_screen, tab_group,
           open_in_app, save_as_pdf, print.
       hidden_items:
         type: string
         description: |
           Comma separated names of the items the user removed from the menu, from top to bottom, top level only: a
           hidden More is listed and its items are not (the screen shows it collapsed), and an item the user hid on its
-          own is listed. Each name is one of: find_in_page, desktop_site, extensions, more, translate, summarize_page,
-          move_to_normal_tabs, report_broken_site, shortcut, add_to_home_screen, tab_group, open_in_app, save_as_pdf,
-          print.
+          own is listed. Each name is one of: bookmark, find_in_page, desktop_site, extensions, more, translate,
+          summarize_page, move_to_normal_tabs, report_broken_site, shortcut, add_to_home_screen, tab_group,
+          open_in_app, save_as_pdf, print.
       more_items:
         type: string
         description: |
           Comma separated names of the shown items inside More, from top to bottom (empty if none). Only More has items
           inside it today. Tells which entries of `shown_items` are inside More and which are directly in the section.
-          Each name is one of: find_in_page, desktop_site, extensions, more, translate, summarize_page,
+          Each name is one of: bookmark, find_in_page, desktop_site, extensions, more, translate, summarize_page,
           move_to_normal_tabs, report_broken_site, shortcut, add_to_home_screen, tab_group, open_in_app, save_as_pdf,
           print.
     bugs:
@@ -11377,7 +11574,7 @@ customize_menu:
       item:
         type: string
         description: |
-          The name of the item that could not be moved. One of: find_in_page, desktop_site, extensions, more,
+          The name of the item that could not be moved. One of: bookmark, find_in_page, desktop_site, extensions, more,
           translate, summarize_page, move_to_normal_tabs, report_broken_site, shortcut, add_to_home_screen, tab_group,
           open_in_app, save_as_pdf, print.
       reason:
@@ -11416,9 +11613,9 @@ customize_menu:
       item:
         type: string
         description: |
-          The name of the moved item. One of: find_in_page, desktop_site, extensions, more, translate, summarize_page,
-          move_to_normal_tabs, report_broken_site, shortcut, add_to_home_screen, tab_group, open_in_app, save_as_pdf,
-          print.
+          The name of the moved item. One of: bookmark, find_in_page, desktop_site, extensions, more, translate,
+          summarize_page, move_to_normal_tabs, report_broken_site, shortcut, add_to_home_screen, tab_group,
+          open_in_app, save_as_pdf, print.
       from_container:
         type: string
         description: |
@@ -11466,9 +11663,9 @@ customize_menu:
       item:
         type: string
         description: |
-          The name of the hidden item. One of: find_in_page, desktop_site, extensions, more, translate, summarize_page,
-          move_to_normal_tabs, report_broken_site, shortcut, add_to_home_screen, tab_group, open_in_app, save_as_pdf,
-          print.
+          The name of the hidden item. One of: bookmark, find_in_page, desktop_site, extensions, more, translate,
+          summarize_page, move_to_normal_tabs, report_broken_site, shortcut, add_to_home_screen, tab_group,
+          open_in_app, save_as_pdf, print.
       from_container:
         type: string
         description: |
@@ -11511,7 +11708,7 @@ customize_menu:
       item:
         type: string
         description: |
-          The name of the unhidden item. One of: find_in_page, desktop_site, extensions, more, translate,
+          The name of the unhidden item. One of: bookmark, find_in_page, desktop_site, extensions, more, translate,
           summarize_page, move_to_normal_tabs, report_broken_site, shortcut, add_to_home_screen, tab_group,
           open_in_app, save_as_pdf, print.
       from_container:
@@ -13900,6 +14097,21 @@ awesomebar:
       - https://bugzilla.mozilla.org/show_bug.cgi?id=2014705
     data_reviews:
       - https://phabricator.services.mozilla.com/D284918
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never
+    metadata:
+      tags:
+        - Search
+  suggestion_autocompleted:
+    type: event
+    description: When the user taps on the autocomplete arrow on a suggestion.
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2101057
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D349968
     data_sensitivity:
       - interaction
     notification_emails:
@@ -18011,6 +18223,89 @@ browser:
       - android-probes@mozilla.com
     expires: never
 
+football_widget:
+  shown:
+    type: event
+    description: |
+      Triggered when the widget is shown on the homepage
+    extra_keys:
+      club:
+        type: string
+        description: |
+          Identifier of the football club shown by the widget. Possible values: wrexham
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2093912
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D348305
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never
+  match_clicked:
+    type: event
+    description: |
+      Triggered when a match is clicked on the football widget.
+    extra_keys:
+      club:
+        type: string
+        description: |
+          Identifier of the football club shown by the widget. Possible values: wrexham
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2093912
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D348305
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never
+  menu_item_clicked:
+    type: event
+    description: |
+      Triggered when the user taps a widget menu item.
+    extra_keys:
+      club:
+        type: string
+        description: |
+          Identifier of the football club shown by the widget. Possible values: wrexham
+      item:
+        type: string
+        description: |
+          The widget menu item that was pressed. Possible values: results, wallpapers,
+          share, remove
+      view:
+        type: string
+        description: |
+          Where the menu item was triggered from. Possible values: onboarding, matches
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2093912
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D348305
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never
+  full_calendar_clicked:
+    type: event
+    description: |
+      Triggered when the user taps on the full calendar button on the sports widget.
+    extra_keys:
+      club:
+        type: string
+        description: |
+          Identifier of the football club shown by the widget. Possible values: wrexham
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2102575
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D350208
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never
+
 referrals:
   code:
     type: string
@@ -18204,10 +18499,18 @@ vpn:
     type: event
     description:
       Triggered when the user turns on VPN from the settings page.
+    extra_keys:
+      auth_provider:
+        description: >
+          Authentication provider in the store when the event was recorded.
+          One of "unknown", "fxa", "gpi".
+        type: string
     bugs:
       - https://bugzilla.mozilla.org/show_bug.cgi?id=2031198
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2100345
     data_reviews:
       - https://phabricator.services.mozilla.com/D293774
+      - https://phabricator.services.mozilla.com/D348301
     data_sensitivity:
       - interaction
     notification_emails:
@@ -18220,10 +18523,18 @@ vpn:
     type: event
     description:
       Triggered when the user turns off VPN from the settings page.
+    extra_keys:
+      auth_provider:
+        description: >
+          Authentication provider in the store when the event was recorded.
+          One of "unknown", "fxa", "gpi".
+        type: string
     bugs:
       - https://bugzilla.mozilla.org/show_bug.cgi?id=2031198
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2100345
     data_reviews:
       - https://phabricator.services.mozilla.com/D293774
+      - https://phabricator.services.mozilla.com/D348301
     data_sensitivity:
       - interaction
     notification_emails:
@@ -18267,10 +18578,18 @@ vpn:
     type: event
     description:
       Triggered when the user taps "On" for VPN from the menu option.
+    extra_keys:
+      auth_provider:
+        description: >
+          Authentication provider in the store when the event was recorded.
+          One of "unknown", "fxa", "gpi".
+        type: string
     bugs:
       - https://bugzilla.mozilla.org/show_bug.cgi?id=2031198
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2100345
     data_reviews:
       - https://phabricator.services.mozilla.com/D293774
+      - https://phabricator.services.mozilla.com/D348301
     data_sensitivity:
       - interaction
     notification_emails:
@@ -18280,10 +18599,18 @@ vpn:
     type: event
     description:
       Triggered when the user taps "Off" for VPN from the menu option.
+    extra_keys:
+      auth_provider:
+        description: >
+          Authentication provider in the store when the event was recorded.
+          One of "unknown", "fxa", "gpi".
+        type: string
     bugs:
       - https://bugzilla.mozilla.org/show_bug.cgi?id=2031198
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2100345
     data_reviews:
       - https://phabricator.services.mozilla.com/D293774
+      - https://phabricator.services.mozilla.com/D348301
     data_sensitivity:
       - interaction
     notification_emails:
@@ -18366,10 +18693,18 @@ vpn:
       Triggered when the VPN is unavailable due to an unrecoverable error,
       leaving IP protection unable to function. This results in a blocking warning dialog which
       requires a user action.
+    extra_keys:
+      auth_provider:
+        description: >
+          Authentication provider in the store when the error happened.
+          One of "unknown", "fxa", "gpi".
+        type: string
     bugs:
       - https://bugzilla.mozilla.org/show_bug.cgi?id=2048642
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2100580
     data_reviews:
       - https://phabricator.services.mozilla.com/D308910
+      - https://phabricator.services.mozilla.com/D348308
     data_sensitivity:
       - technical
     notification_emails:
@@ -18379,10 +18714,18 @@ vpn:
     type: event
     description:
       Triggered when the user hits a VPN bandwidth limit error.
+    extra_keys:
+      auth_provider:
+        description: >
+          Authentication provider in the store when the error happened.
+          One of "unknown", "fxa", "gpi".
+        type: string
     bugs:
       - https://bugzilla.mozilla.org/show_bug.cgi?id=2031198
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2101053
     data_reviews:
       - https://phabricator.services.mozilla.com/D293774
+      - https://phabricator.services.mozilla.com/D349714
     data_sensitivity:
       - technical
     notification_emails:
@@ -18559,10 +18902,18 @@ vpn:
     type: event
     description:
       Triggered when the user turns the VPN on from the trust panel.
+    extra_keys:
+      auth_provider:
+        description: >
+          Authentication provider in the store when the action was recorded.
+          One of "unknown", "fxa", "gpi".
+        type: string
     bugs:
       - https://bugzilla.mozilla.org/show_bug.cgi?id=2032561
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2100345
     data_reviews:
       - https://phabricator.services.mozilla.com/D306489
+      - https://phabricator.services.mozilla.com/D348301
     data_sensitivity:
       - interaction
     notification_emails:
@@ -18572,10 +18923,18 @@ vpn:
     type: event
     description:
       Triggered when the user turns the VPN off from the trust panel.
+    extra_keys:
+      auth_provider:
+        description: >
+          Authentication provider in the store when the action was recorded.
+          One of "unknown", "fxa", "gpi".
+        type: string
     bugs:
       - https://bugzilla.mozilla.org/show_bug.cgi?id=2032561
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2100345
     data_reviews:
       - https://phabricator.services.mozilla.com/D306489
+      - https://phabricator.services.mozilla.com/D348301
     data_sensitivity:
       - interaction
     notification_emails:
@@ -19258,3 +19617,109 @@ session_storage:
       tags:
         - Tabs
         - Performance
+
+# Microsurvey
+microsurvey:
+  shown:
+    type: event
+    description: |
+      The survey surface was shown and visible.
+    extra_keys:
+      survey_id:
+        description: The id of the survey.
+        type: string
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1905435
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2099417
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D215259
+      - https://phabricator.services.mozilla.com/D347678
+    notification_emails:
+      - android-probes@mozilla.com
+    data_sensitivity:
+      - interaction
+    expires: never
+
+  privacy_notice_tapped:
+    type: event
+    description: |
+      Records that the user tapped on the privacy notice.
+    extra_keys:
+      survey_id:
+        description: The id of the survey.
+        type: string
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1905435
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2099417
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D215259
+      - https://phabricator.services.mozilla.com/D347678
+    notification_emails:
+      - android-probes@mozilla.com
+    data_sensitivity:
+      - interaction
+    expires: never
+
+  dismiss_button_tapped:
+    type: event
+    description: |
+      Records that the user tapped on the close button to dismiss the survey.
+    extra_keys:
+      survey_id:
+        description: The id of the survey.
+        type: string
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1905435
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2099417
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D215259
+      - https://phabricator.services.mozilla.com/D347678
+    notification_emails:
+      - android-probes@mozilla.com
+    data_sensitivity:
+      - interaction
+    expires: never
+
+  confirmation_shown:
+    type: event
+    description: |
+      Records that the confirmation message in the survey has been viewed by the user.
+    extra_keys:
+      survey_id:
+        description: The id of the survey.
+        type: string
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1905435
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2099417
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D215259
+      - https://phabricator.services.mozilla.com/D347678
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never
+
+  submit_button_tapped:
+    type: event
+    description: User response data for a micro survey.
+    extra_keys:
+      survey_id:
+        description: The id of the survey.
+        type: string
+      user_selection:
+        description: |
+          The users selected option. For example, possible values are:
+          "Very satisfied", "satisfied", "neutral", "dissatisfied" and "Very dissatisfied".
+        type: string
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1891509
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1895560
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2099417
+    data_reviews:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1891509
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1895560
+      - https://phabricator.services.mozilla.com/D347678
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - android-probes@mozilla.com
+    expires: never

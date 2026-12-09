@@ -1394,17 +1394,18 @@ const PanelUI = {
   },
 
   _ensureShortcutsShown(view = this.mainView) {
-    if (view.hasAttribute("added-shortcuts")) {
-      return;
-    }
-    view.setAttribute("added-shortcuts", "true");
     for (let button of view.querySelectorAll("toolbarbutton[key]")) {
       let keyId = button.getAttribute("key");
       let key = document.getElementById(keyId);
       if (!key) {
         continue;
       }
-      button.setAttribute("shortcut", ShortcutUtils.prettifyShortcut(key));
+      let shortcut = ShortcutUtils.hasShortcut(key)
+        ? ShortcutUtils.prettifyShortcut(key)
+        : "";
+      if (button.getAttribute("shortcut") != shortcut) {
+        button.setAttribute("shortcut", shortcut);
+      }
     }
   },
 };
@@ -1416,7 +1417,7 @@ XPCOMUtils.defineConstant(this, "PanelUI", PanelUI);
  * @return  the selected locale
  */
 function getLocale() {
-  return Services.locale.appLocaleAsBCP47;
+  return Services.locale.appLocale;
 }
 
 /**

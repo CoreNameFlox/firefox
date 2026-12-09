@@ -84,7 +84,9 @@ use style::invalidation::element::relative_selector::{
     DomMutationOperation, RelativeSelectorDependencyCollector, RelativeSelectorInvalidator,
 };
 use style::invalidation::element::restyle_hints::RestyleHint;
-use style::invalidation::element::state_and_attributes::propagate_dirty_bit_up_to;
+use style::invalidation::element::state_and_attributes::{
+    invalidated_sibling_subtree, propagate_dirty_bit_up_to,
+};
 use style::invalidation::stylesheets::RuleChangeKind;
 use style::logical_geometry::{LogicalAxis, PhysicalAxis, PhysicalSide, WritingMode};
 use style::media_queries::MediaList;
@@ -153,7 +155,7 @@ use style::values::computed::position::{AnchorFunction, PositionArea};
 use style::values::computed::{self, ContentVisibility, Context, ToComputedValue};
 use style::values::distance::{ComputeSquaredDistance, SquaredDistance};
 use style::values::generics::Optional;
-use style::values::generics::color::ColorMixFlags;
+use style::values::generics::color::ColorMixKind;
 use style::values::generics::easing::BeforeFlag;
 use style::values::generics::font::{FeatureTagValue, VariationValue};
 use style::values::generics::length::GenericAnchorSizeFunction;
@@ -8359,6 +8361,7 @@ fn restyle_for_nth_of(element: GeckoElement, flags: ElementSelectorFlags) {
             if let Some(mut data) = sib.mutate_data() {
                 data.hint.insert(RestyleHint::restyle_subtree());
             }
+            invalidated_sibling_subtree(sib, element, false);
             sibling = get_sibling(sib);
         }
     }
@@ -10533,11 +10536,11 @@ pub extern "C" fn Servo_InterpolateColor(
 
     mix::mix_many(
         interpolation,
-        [
+        &[
             mix::ColorMixItem::new(*start_color, 1.0 - progress),
             mix::ColorMixItem::new(*end_color, progress),
         ],
-        ColorMixFlags::empty(),
+        ColorMixKind::Weighted,
     )
 }
 

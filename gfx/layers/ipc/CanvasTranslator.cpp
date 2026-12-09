@@ -150,9 +150,17 @@ mozilla::ipc::IPCResult CanvasTranslator::RecvInitTranslator(
   mHeader = mHeaderShmem.DataAs<Header>();
 
   mWriterSemaphore.reset(CrossProcessSemaphore::Create(std::move(aWriterSem)));
+  if (!mWriterSemaphore) {
+    Deactivate();
+    return IPC_FAIL(this, "Failed to create canvas writer semaphore.");
+  }
   mWriterSemaphore->CloseHandle();
 
   mReaderSemaphore.reset(CrossProcessSemaphore::Create(std::move(aReaderSem)));
+  if (!mReaderSemaphore) {
+    Deactivate();
+    return IPC_FAIL(this, "Failed to create canvas reader semaphore.");
+  }
   mReaderSemaphore->CloseHandle();
 
   if (!CreateReferenceTexture()) {
@@ -632,7 +640,16 @@ bool CanvasTranslator::TryDrawTargetWebglFallback(
                                    aWebgl->GetSize(), aWebgl->GetFormat())) {
     bool success = aWebgl->CopyToFallback(dt);
     if (info.mRefPtr) {
+      // AddDrawTarget clears the current DrawTarget if it is the one being
+      // replaced. The content process sends SetCurrentDrawTarget only when it
+      // switches canvases, so it won't send it again for this canvas, and its
+      // next drawing events would find no current DrawTarget and be skipped.
+      // Make the replacement current instead.
+      bool wasCurrent = GetCurrentDrawTarget() == aWebgl;
       AddDrawTarget(info.mRefPtr, dt);
+      if (wasCurrent) {
+        SetCurrentDrawTarget(info.mRefPtr);
+      }
     }
     return success;
   }
@@ -777,7 +794,11 @@ bool CanvasTranslator::ReadNextEvent(EventType& aEventType) {
     }
     MOZ_RELEASE_ASSERT(mHeader->readerState == State::Processing);
     // The writer has just signaled us, so consume it before returning
-    MOZ_ALWAYS_TRUE(mReaderSemaphore->Wait());
+    if (!mReaderSemaphore->Wait()) {
+      gfxCriticalNoteOnce << "Reader semaphore wait failed.";
+      mHeader->readerState = State::Failed;
+      return false;
+    }
     return ReadPendingEvent(aEventType);
   }
 

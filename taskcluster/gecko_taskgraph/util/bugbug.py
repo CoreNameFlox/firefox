@@ -33,10 +33,7 @@ RETRY_INTERVAL = 2  # seconds
 # are started.
 PUSH_SCHEDULES_ENV = "GECKO_BUGBUG_PUSH_SCHEDULES"
 RESULT_POLL_INTERVAL = 0.2  # seconds
-
-# The projects bugbug can compute push schedules for. It pulls pushes from
-# hg.mozilla.org, so it can't handle projects only hosted on GitHub.
-SUPPORTED_PROJECTS = frozenset({"autoland", "try", "try-comm-central"})
+SUPPORTED_PROJECTS = frozenset({"autoland", "try", "firefox-dev"})
 
 # Preset confidence thresholds.
 CT_VERY_LOW = 0.3
@@ -95,6 +92,12 @@ class BugbugTimeoutException(Exception):
 def is_try_auto(params):
     """Whether the push was made with `mach try auto`."""
     return "try_auto" in params.get("filters", [])
+
+
+def push_rev(params):
+    """The revision bugbug knows the push by. Pushes to comm projects are made to
+    the comm repository, so it is the comm revision rather than the gecko one."""
+    return params.get("comm_head_rev") or params["head_rev"]
 
 
 def _new_session():

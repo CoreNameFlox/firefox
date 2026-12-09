@@ -2,6 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+import functools
 import os
 import pickle
 import unittest
@@ -1029,6 +1030,46 @@ class TestRecursiveMakeBackend(BackendTester):
 
         self.assertTrue(os.path.isfile(mozpath.join(p, "Makefile")))
 
+        with open(mozpath.join(p, "my_module.idls.txt")) as fh:
+            self.assertEqual(
+                fh.read().splitlines(),
+                [f"{env.topsrcdir}/bar.idl", f"{env.topsrcdir}/foo.idl"],
+            )
+
+        process_py = "$(topsrcdir)/python/mozbuild/mozbuild/action/xpidl-process.py"
+        code_gen_py = "$(topsrcdir)/xpcom/reflect/xptinfo/xptcodegen.py"
+        generated_files = (
+            "$(topobjdir)/xpcom/reflect/xptinfo/xptdata.cpp $(DIST)/include/xptdata.h"
+        )
+        with open(mozpath.join(p, "backend.mk")) as fh:
+            self.assertEqual(
+                fh.read().splitlines()[2:],
+                [
+                    "xpt_files := my_module.xpt",
+                    "%.xpt: %.idls.txt",
+                    "\t$(REPORT_BUILD)",
+                    "\t$(call py_action,xpidl-process $@,--depsdir .deps"
+                    " --bindings-conf $(topsrcdir)/dom/bindings/Bindings.conf"
+                    f" -I {env.topsrcdir}"
+                    " $(DIST)/include $(DIST)/xpcrs $(@D)"
+                    " $(basename $(notdir $@)) @$<)",
+                    "EXPORT_TARGETS += xpidl",
+                    f"xpidl:: {generated_files}",
+                    f"{generated_files} : xptdata.stub ;",
+                    f"$(xpt_files): {process_py} .deps/.mkdir.done"
+                    " $(DIST)/include/.mkdir.done $(DIST)/xpcrs/.mkdir.done",
+                    f"xptdata.stub : $(xpt_files) {code_gen_py}"
+                    " $(topsrcdir)/xpcom/ds/tools/perfecthash.py",
+                    "\t$(REPORT_BUILD)",
+                    "\t$(call BUILDSTATUS,START_xpt xptdata.cpp xptdata.h)",
+                    f"\t$(PYTHON3) {code_gen_py} {generated_files} $(xpt_files)",
+                    "\t@touch $@",
+                    "\t$(call BUILDSTATUS,END_xpt xptdata.cpp xptdata.h)",
+                    "-include .deps/my_module.pp",
+                    ".PHONY: xpidl",
+                ],
+            )
+
         with open(mozpath.join(env.topobjdir, "root.mk")) as fh:
             export_dirs = [l for l in fh.readlines() if l.startswith("export_dirs")]
         self.assertEqual(export_dirs, ["export_dirs := config/makefiles/xpidl\n"])
@@ -1055,6 +1096,22 @@ class TestRecursiveMakeBackend(BackendTester):
         with open(mozpath.join(env.topobjdir, "root.mk")) as fh:
             export_dirs = [l for l in fh.readlines() if l.startswith("export_dirs")]
         self.assertEqual(export_dirs, ["export_dirs := \n"])
+
+    def test_single_source_unified_file_is_not_unified(self):
+        env = self._get_environment("stub0")
+        backend = RecursiveMakeBackend(env)
+        backend._write_unified_files(
+            [("Unified0.cpp", ["a.cpp", "b.cpp"]), ("Unified1.cpp", ["c.cpp"])],
+            env.topobjdir,
+        )
+
+        with open(mozpath.join(env.topobjdir, "Unified0.cpp")) as fh:
+            multi = fh.read()
+        with open(mozpath.join(env.topobjdir, "Unified1.cpp")) as fh:
+            single = fh.read()
+        self.assertIn("#define MOZ_UNIFIED_BUILD", multi)
+        self.assertNotIn("MOZ_UNIFIED_BUILD", single)
+        self.assertIn('#include "c.cpp"', single)
 
     def test_webidl_build_writes_cppsrcs(self):
         """Ensure _handle_webidl_build writes the unified variable into
@@ -2291,17 +2348,19 @@ class TestRecursiveMakeBackend(BackendTester):
         # after cargo has already looked for the archive in dist/lib.
         self.assertIn("STATIC_LIB_TARGET := target", backend)
 
+    def _backend_mk_values(self, env, relobjdir, var):
+        """The values of the `var += value` lines of relobjdir/backend.mk."""
+        prefix = f"{var} += "
+        with open(mozpath.join(env.topobjdir, relobjdir, "backend.mk")) as fh:
+            return [l.strip()[len(prefix) :] for l in fh if l.startswith(prefix)]
+
     def test_rust_library_after_libm(self):
         """-lm goes between the C/C++ and the Rust static libraries, so
         compiler_builtins' weak libm functions don't override libm's. A
         linkable that doesn't link libm doesn't gain it, and the flag is
         not a prerequisite."""
         env = self._consume("rust-library-libm", RecursiveMakeBackend)
-
-        def values(relobjdir, var):
-            prefix = f"{var} += "
-            with open(mozpath.join(env.topobjdir, relobjdir, "backend.mk")) as fh:
-                return [l.strip()[len(prefix) :] for l in fh if l.startswith(prefix)]
+        values = functools.partial(self._backend_mk_values, env)
 
         clib = "$(DEPTH)/clib/libclib.a"
         rust_lib = "$(DEPTH)/x86_64-unknown-linux-gnu/release/libtest_library.a"
@@ -2310,6 +2369,28 @@ class TestRecursiveMakeBackend(BackendTester):
         self.assertEqual(values("shared", "STATIC_LIB_DEPS"), [clib, rust_lib])
         self.assertEqual(values("shared-nolibm", "STATIC_LIBS"), [clib, rust_lib])
         self.assertEqual(values("shared-nolibm", "STATIC_LIB_DEPS"), [clib, rust_lib])
+
+    def test_rust_library_libm_darwin(self):
+        """On Apple targets, libm is libSystem. -lm stays with the OS
+        libraries, after the shared libraries, so that malloc and free keep
+        binding to libmozglue."""
+        env = self._get_environment(
+            "rust-library-libm",
+            substs={
+                "OS_ARCH": "Darwin",
+                "OS_TARGET": "Darwin",
+                "RUST_TARGET": "aarch64-apple-darwin",
+            },
+        )
+        env = self._consume("rust-library-libm", RecursiveMakeBackend, env=env)
+        values = functools.partial(self._backend_mk_values, env)
+
+        clib = "$(DEPTH)/clib/libclib.a"
+        rust_lib = "$(DEPTH)/aarch64-apple-darwin/release/libtest_library.a"
+
+        self.assertEqual(values("shared", "STATIC_LIBS"), [clib, rust_lib])
+        self.assertEqual(values("shared", "STATIC_LIB_DEPS"), [clib, rust_lib])
+        self.assertEqual(values("shared", "OS_LIBS"), ["-lm"])
 
     def test_jar_manifests_non_application(self):
         _, reg = self._dist_bin_registry(
@@ -2942,6 +3023,26 @@ class TestRecursiveMakeBackend(BackendTester):
 
         with open(mozpath.join(env.topobjdir, "sbom-inputs.json")) as fh:
             self.assertIn("lib", json.load(fh)["directories"])
+
+    def test_sbom_inputs_rust(self):
+        """The target Rust edges the build compiles by default are listed."""
+
+        def rust(name):
+            env = self._consume(name, RecursiveMakeBackend)
+            with open(mozpath.join(env.topobjdir, "sbom-inputs.json")) as fh:
+                return json.load(fh)["rust"]
+
+        self.assertEqual(
+            rust("rust-library-features"),
+            [{"cargo_file": "Cargo.toml", "features": ["cantlivewithout", "musthave"]}],
+        )
+        self.assertEqual(
+            rust("rust-programs"), [{"cargo_file": "code/Cargo.toml", "features": []}]
+        )
+        self.assertEqual(
+            rust("rust-program-output-category"),
+            [{"cargo_file": "without-output-category/Cargo.toml", "features": []}],
+        )
 
 
 if __name__ == "__main__":

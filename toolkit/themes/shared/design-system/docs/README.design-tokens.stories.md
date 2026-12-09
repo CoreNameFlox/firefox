@@ -90,6 +90,12 @@ At the end, we're capable of transforming JSON notation into CSS:
 
 Neat!
 
+## Motion previews
+
+Motion previews stay still until you press **Run all** in the Motion table.
+Each visible preview moves out and back once. Press **Run all** again to
+restart the previews that match the current filters.
+
 ## Testing
 
 We have basic tests in place to ensure that our built CSS files stay up to date
@@ -119,6 +125,26 @@ described under "Overriding tokens" does. For the same reason, build with
 The CI task only runs when a file under `toolkit/themes/shared/design-system/`
 changes, so a patch that edits only component token files elsewhere has to run
 the tests locally.
+
+A second check resolves every token in `tokens-shared.css`,
+`tokens-platform.css` and `tokens-brand.css` in every environment those sheets
+query. It fails on a CSS-wide keyword inside a function such as `light-dark()`,
+a `var()` without a fallback to a token no sheet declares, a reference cycle or
+a reference chain past the depth limit. These values parse, so a stylesheet
+loads without an error and the token is unset wherever it is read. A reference
+to a token that only another sheet declares needs a fallback. Run it with:
+
+```sh
+$ ./mach python-test --subsuite desktop-theme
+```
+
+It runs in CI as `theme` when a file under `toolkit/themes/shared/design-system/`
+or `toolkit/themes/tools/`, or a component `*.tokens.css`, changes. To see each
+broken token with the environments it wins in, run
+`./mach theme resolve-token toolkit/themes/shared/design-system/dist --check`.
+It resolves each component `*.tokens.css` on top of the realms it loads in,
+together with the other component sheets in its directory, and skips the
+environments with `browser.nova.enabled` off.
 
 ## JSON format deep dive
 

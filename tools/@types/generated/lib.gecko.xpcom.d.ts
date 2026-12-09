@@ -2597,6 +2597,8 @@ declare enum nsIContentPolicy_nsContentPolicyType {
   TYPE_INTERNAL_TEXT_PRELOAD = 66,
   /** <!-- binding_to(idl, const, XPIDL_nsIContentPolicy_nsContentPolicyType_TYPE_INTERNAL_SPECULATION_RULES) --> */
   TYPE_INTERNAL_SPECULATION_RULES = 67,
+  /** <!-- binding_to(idl, const, XPIDL_nsIContentPolicy_nsContentPolicyType_TYPE_INTERNAL_IMAGESET_PRELOAD) --> */
+  TYPE_INTERNAL_IMAGESET_PRELOAD = 68,
 }
 
 declare global {
@@ -8162,20 +8164,16 @@ interface mozILocaleService extends nsISupports {
   readonly defaultLocale: string;
   /** <!-- binding_to(idl, attribute, XPIDL_mozILocaleService_lastFallbackLocale) --> */
   readonly lastFallbackLocale: string;
-  /** <!-- binding_to(idl, attribute, XPIDL_mozILocaleService_appLocalesAsLangTags) --> */
-  readonly appLocalesAsLangTags: string[];
-  /** <!-- binding_to(idl, attribute, XPIDL_mozILocaleService_appLocalesAsBCP47) --> */
-  readonly appLocalesAsBCP47: string[];
-  /** <!-- binding_to(idl, attribute, XPIDL_mozILocaleService_regionalPrefsLocales) --> */
-  readonly regionalPrefsLocales: string[];
+  /** <!-- binding_to(idl, attribute, XPIDL_mozILocaleService_appLocales) --> */
+  readonly appLocales: string[];
+  /** <!-- binding_to(idl, attribute, XPIDL_mozILocaleService_regionalPrefsLocale) --> */
+  readonly regionalPrefsLocale: string;
   /** <!-- binding_to(idl, attribute, XPIDL_mozILocaleService_webExposedLocales) --> */
   readonly webExposedLocales: string[];
   /** <!-- binding_to(idl, method, XPIDL_mozILocaleService_negotiateLanguages) --> */
   negotiateLanguages(aRequested: string[], aAvailable: string[], aDefaultLocale?: string, langNegStrategy?: i32): string[];
-  /** <!-- binding_to(idl, attribute, XPIDL_mozILocaleService_appLocaleAsLangTag) --> */
-  readonly appLocaleAsLangTag: string;
-  /** <!-- binding_to(idl, attribute, XPIDL_mozILocaleService_appLocaleAsBCP47) --> */
-  readonly appLocaleAsBCP47: string;
+  /** <!-- binding_to(idl, attribute, XPIDL_mozILocaleService_appLocale) --> */
+  readonly appLocale: string;
   /** <!-- binding_to(idl, attribute, XPIDL_mozILocaleService_requestedLocales) --> */
   requestedLocales: string[];
   /** <!-- binding_to(idl, attribute, XPIDL_mozILocaleService_requestedLocale) --> */
@@ -10873,10 +10871,6 @@ interface nsILoadInfo extends nsISupports, Enums<typeof nsILoadInfo_StoragePermi
   channelCreationOriginalURI: nsIURI;
   /** <!-- binding_to(idl, attribute, XPIDL_nsILoadInfo_documentHasUserInteracted) --> */
   documentHasUserInteracted: boolean;
-  /** <!-- binding_to(idl, attribute, XPIDL_nsILoadInfo_allowListFutureDocumentsCreatedFromThisRedirectChain) --> */
-  allowListFutureDocumentsCreatedFromThisRedirectChain: boolean;
-  /** <!-- binding_to(idl, attribute, XPIDL_nsILoadInfo_needForCheckingAntiTrackingHeuristic) --> */
-  needForCheckingAntiTrackingHeuristic: boolean;
   /** <!-- binding_to(idl, attribute, XPIDL_nsILoadInfo_cspNonce) --> */
   cspNonce: string;
   /** <!-- binding_to(idl, attribute, XPIDL_nsILoadInfo_integrityMetadata) --> */
@@ -13399,6 +13393,8 @@ interface nsISVCBRecord extends nsISupports {
   readonly echConfig: string;
   /** <!-- binding_to(idl, attribute, XPIDL_nsISVCBRecord_ODoHConfig) --> */
   readonly ODoHConfig: string;
+  /** <!-- binding_to(idl, attribute, XPIDL_nsISVCBRecord_dohPath) --> */
+  readonly dohPath: string;
   /** <!-- binding_to(idl, attribute, XPIDL_nsISVCBRecord_hasIPHintAddress) --> */
   readonly hasIPHintAddress: boolean;
   /** <!-- binding_to(idl, attribute, XPIDL_nsISVCBRecord_values) --> */
@@ -13419,6 +13415,8 @@ interface nsIDNSHTTPSSVCRecord extends nsISupports {
   readonly allRecordsExcluded: boolean;
   /** <!-- binding_to(idl, attribute, XPIDL_nsIDNSHTTPSSVCRecord_ttl) --> */
   readonly ttl: u32;
+  /** <!-- binding_to(idl, attribute, XPIDL_nsIDNSHTTPSSVCRecord_resolverAddrs) --> */
+  readonly resolverAddrs: string[];
   /** <!-- binding_to(idl, method, XPIDL_nsIDNSHTTPSSVCRecord_IsTRR) --> */
   IsTRR(): boolean;
   /** <!-- binding_to(idl, method, XPIDL_nsIDNSHTTPSSVCRecord_GetAllRecordsWithEchConfig) --> */
@@ -13481,6 +13479,8 @@ declare enum nsIDNSService_ResolveType {
   RESOLVE_TYPE_DEFAULT = 0,
   /** <!-- binding_to(idl, const, XPIDL_nsIDNSService_ResolveType_RESOLVE_TYPE_TXT) --> */
   RESOLVE_TYPE_TXT = 16,
+  /** <!-- binding_to(idl, const, XPIDL_nsIDNSService_ResolveType_RESOLVE_TYPE_SVCB) --> */
+  RESOLVE_TYPE_SVCB = 64,
   /** <!-- binding_to(idl, const, XPIDL_nsIDNSService_ResolveType_RESOLVE_TYPE_HTTPSSVC) --> */
   RESOLVE_TYPE_HTTPSSVC = 65,
 }
@@ -13598,6 +13598,10 @@ interface nsIDNSService extends nsISupports, Enums<typeof nsIDNSService_ResolveT
   readonly lastConfirmationSkipReason: nsITRRSkipReason.value;
   /** <!-- binding_to(idl, attribute, XPIDL_nsIDNSService_currentTrrURI) --> */
   readonly currentTrrURI: string;
+  /** <!-- binding_to(idl, attribute, XPIDL_nsIDNSService_nativeHTTPSEnabled) --> */
+  readonly nativeHTTPSEnabled: boolean;
+  /** <!-- binding_to(idl, method, XPIDL_nsIDNSService_isDesignatedResolverCert) --> */
+  isDesignatedResolverCert(aCert: nsIX509Cert, aResolverAddrs: string[]): boolean;
   /** <!-- binding_to(idl, attribute, XPIDL_nsIDNSService_currentTrrMode) --> */
   readonly currentTrrMode: nsIDNSService.ResolverMode;
   /** <!-- binding_to(idl, attribute, XPIDL_nsIDNSService_currentTrrConfirmationState) --> */
@@ -17424,6 +17428,8 @@ interface nsIAlertCallbacks extends nsISupports, Enums<typeof nsIAlertCallbacks_
   onAlertSettings(): void;
   /** <!-- binding_to(idl, method, XPIDL_nsIAlertCallbacks_onAlertDisable) --> */
   onAlertDisable(): void;
+  /** <!-- binding_to(idl, method, XPIDL_nsIAlertCallbacks_onAlertDisableWhenClosed) --> */
+  onAlertDisableWhenClosed(): void;
 }
 
 /** <!-- binding_to(idl, interface_name, XPIDL_nsIAlertsService) --> */
@@ -21164,6 +21170,8 @@ interface nsIAppStartup extends nsISupports, Enums<typeof nsIAppStartup_IDLShutd
   restartInSafeMode(aQuitMode: u32): void;
   /** <!-- binding_to(idl, method, XPIDL_nsIAppStartup_createInstanceWithProfile) --> */
   createInstanceWithProfile(aProfile: nsIToolkitProfile, aArgs?: string[]): void;
+  /** <!-- binding_to(idl, method, XPIDL_nsIAppStartup_launchNewInstance) --> */
+  launchNewInstance(aArgs: string[]): void;
   /** <!-- binding_to(idl, method, XPIDL_nsIAppStartup_trackStartupCrashBegin) --> */
   trackStartupCrashBegin(): boolean;
   /** <!-- binding_to(idl, method, XPIDL_nsIAppStartup_trackStartupCrashEnd) --> */
@@ -21315,6 +21323,8 @@ interface nsITelemetry extends nsISupports {
 
 /** <!-- binding_to(idl, interface_name, XPIDL_nsITerminatorTest) --> */
 interface nsITerminatorTest extends nsISupports {
+  /** <!-- binding_to(idl, method, XPIDL_nsITerminatorTest_advancePhaseForTest) --> */
+  advancePhaseForTest(aPhaseName: string): void;
   /** <!-- binding_to(idl, method, XPIDL_nsITerminatorTest_getTicksForShutdownPhases) --> */
   getTicksForShutdownPhases(): any;
   /** <!-- binding_to(idl, method, XPIDL_nsITerminatorTest_setTicksBeforeCrash) --> */
