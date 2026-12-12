@@ -516,6 +516,24 @@ pref("toolkit.sqlitejsm.loglevel", "Error");
 pref("toolkit.tabbox.switchByScrolling", false);
 
 // Telemetry settings.
+#ifndef ANDROID
+// Telemetry is permanently disabled on desktop builds.
+pref("toolkit.telemetry.server", "");
+pref("toolkit.telemetry.server_owner", "");
+pref("toolkit.telemetry.unified", false);
+pref("toolkit.telemetry.dap.logLevel", "Warn");
+pref("toolkit.telemetry.dap.leader.url", "");
+pref("toolkit.telemetry.dap.leader.hpke", "");
+pref("toolkit.telemetry.dap.helper.url", "");
+pref("toolkit.telemetry.dap.helper.hpke", "");
+pref("toolkit.telemetry.translations.logLevel", "Error");
+pref("toolkit.telemetry.user_characteristics_ping.current_version", 0);
+pref("toolkit.telemetry.user_characteristics_ping.last_version_sent", 0);
+pref("toolkit.telemetry.user_characteristics_ping.opt-out", true);
+pref("toolkit.telemetry.user_characteristics_ping.send-once", false);
+pref("toolkit.telemetry.user_characteristics_ping.uuid", "");
+pref("toolkit.telemetry.user_characteristics_ping.logLevel", "Warn");
+#else
 // Server to submit telemetry pings to.
 pref("toolkit.telemetry.server", "https://incoming.telemetry.mozilla.org");
 // Telemetry server owner. Please change if you set toolkit.telemetry.server to a different server
@@ -556,6 +574,7 @@ pref("toolkit.telemetry.user_characteristics_ping.send-once", false);
 // user opts-out of telemetry, it is set upon first telemetry submission
 pref("toolkit.telemetry.user_characteristics_ping.uuid", "");
 pref("toolkit.telemetry.user_characteristics_ping.logLevel", "Warn");
+#endif
 
 // AsyncShutdown delay before crashing in case of shutdown freeze
 // ASan, TSan and code coverage builds can be considerably slower. Extend the
@@ -3747,24 +3766,29 @@ pref("toolkit.aboutProcesses.profileDuration", 5);
 pref("toolkit.legacyUserProfileCustomizations.stylesheets", false);
 
 #ifdef MOZ_DATA_REPORTING
+  #ifndef ANDROID
+  pref("datareporting.policy.dataSubmissionEnabled", false);
+  pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
+  #else
   pref("datareporting.policy.dataSubmissionEnabled", true);
+  pref("datareporting.policy.dataSubmissionPolicyBypassNotification", false);
+  #endif
   pref("datareporting.policy.dataSubmissionPolicyNotifiedTime", "0");
   pref("datareporting.policy.dataSubmissionPolicyAcceptedVersion", 0);
   pref("datareporting.policy.currentPolicyVersion", 2);
   pref("datareporting.policy.minimumPolicyVersion", 1);
   pref("datareporting.policy.minimumPolicyVersion.channel-beta", 2);
   pref("datareporting.policy.firstRunURL", "https://www.mozilla.org/privacy/firefox/");
-  pref("datareporting.policy.dataSubmissionPolicyBypassNotification", false);
 #endif
 
 #ifdef MOZ_SERVICES_HEALTHREPORT
   #if !defined(ANDROID)
     pref("datareporting.healthreport.infoURL", "https://www.mozilla.org/legal/privacy/firefox.html#health-report");
 
-    // Health Report is enabled by default on all channels.
+    // Health Report is disabled by default.
     // Do note that the toggle on Fenix and Focus does NOT reflect to this pref.
-    pref("datareporting.healthreport.uploadEnabled", true);
-    pref("datareporting.usage.uploadEnabled", true);
+    pref("datareporting.healthreport.uploadEnabled", false);
+    pref("datareporting.usage.uploadEnabled", false);
   #endif
 #endif
 

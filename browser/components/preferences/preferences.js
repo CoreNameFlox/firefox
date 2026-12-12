@@ -398,7 +398,7 @@ const CONFIG_PANES = Object.freeze({
   permissionsData: {
     l10nId: "permissions-data-section",
     iconSrc: "chrome://browser/skin/permissions.svg",
-    groupIds: ["notificationsEntry", "permissions", "dataCollection"],
+    groupIds: ["notificationsEntry", "permissions"],
     module: "chrome://browser/content/preferences/config/permissions-data.mjs",
     visible: () => srdSectionEnabled("permissionsData"),
   },
@@ -487,14 +487,6 @@ const CONFIG_PANES = Object.freeze({
       "referrals",
     ],
     module: "chrome://browser/content/preferences/config/account-sync.mjs",
-  },
-  moreFromMozilla: {
-    l10nId: "more-from-moz-page-header",
-    iconSrc: "chrome://browser/skin/preferences/mozilla-16.svg",
-    groupIds: ["moreFromMozillaPromo", "moreFromMozillaProducts"],
-    module: "chrome://browser/content/preferences/config/moreFromMozilla.mjs",
-    visible: () => NimbusFeatures.moreFromMozilla.getVariable("enabled"),
-    replaces: "moreFromMozilla",
   },
   tabsBrowsing: {
     l10nId: "tabs-browsing-section",

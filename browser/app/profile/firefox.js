@@ -605,25 +605,25 @@ pref("browser.urlbar.suggest.temporal.seasonal", true);
 // its user-branch value persists regardless of whatever Firefox Suggest
 // scenarios, with their various default-branch values, the user is enrolled in
 // over time.
-pref("browser.urlbar.suggest.quicksuggest.all", false, sticky);
+pref("browser.urlbar.suggest.quicksuggest.all", false, sticky, locked);
 
 // Whether non-sponsored quick suggest results are shown in the urlbar. This
 // pref is exposed to the user in the UI, and it's sticky so that its
 // user-branch value persists regardless of whatever Firefox Suggest scenarios,
 // with their various default-branch values, the user is enrolled in over time.
-pref("browser.urlbar.suggest.quicksuggest.nonsponsored", false, sticky);
+pref("browser.urlbar.suggest.quicksuggest.nonsponsored", false, sticky, locked);
 
 // Whether sponsored quick suggest results are shown in the urlbar. This pref is
 // exposed to the user in the UI, and it's sticky so that its user-branch value
 // persists regardless of whatever Firefox Suggest scenarios, with their various
 // default-branch values, the user is enrolled in over time.
-pref("browser.urlbar.suggest.quicksuggest.sponsored", false, sticky);
+pref("browser.urlbar.suggest.quicksuggest.sponsored", false, sticky, locked);
 
 // Whether online Firefox Suggest is available to the user. This is only
 // relevant when Suggest overall is enabled [1].
 //
 // [1] browser.urlbar.quicksuggest.enabled
-pref("browser.urlbar.quicksuggest.online.available", false);
+pref("browser.urlbar.quicksuggest.online.available", false, locked);
 
 // Whether Firefox Suggest retrieves online suggestions from Merino. This pref
 // is only relevant when Suggest overall is enabled [1] and online Suggest is
@@ -638,10 +638,10 @@ pref("browser.urlbar.quicksuggest.online.available", false);
 // [2] browser.urlbar.quicksuggest.online.available
 // [3] browser.urlbar.merino.ohttpConfigURL
 // [4] browser.urlbar.merino.ohttpRelayURL
-pref("browser.urlbar.quicksuggest.online.enabled", true, sticky);
+pref("browser.urlbar.quicksuggest.online.enabled", false, sticky, locked);
 
 // Whether the quick suggest feature in the urlbar is enabled.
-pref("browser.urlbar.quicksuggest.enabled", false);
+pref("browser.urlbar.quicksuggest.enabled", false, locked);
 
 // Ranking mode of QuickSuggest. Currently used for relevance ranking
 // experimentation. It can be any of "default", "interest", and "random".
@@ -740,7 +740,7 @@ pref("browser.urlbar.resultMenu.keyboardAccessible", true);
 pref("browser.urlbar.richSuggestions.tail", true);
 
 // If true, top sites may include sponsored ones.
-pref("browser.urlbar.sponsoredTopSites", false);
+pref("browser.urlbar.sponsoredTopSites", false, locked);
 
 // Global toggle for whether the show search terms feature
 // can be used at all, and enabled/disabled by the user.
@@ -795,10 +795,10 @@ pref("browser.urlbar.merino.weather.hourlyEndpointURL", "https://merino.services
 pref("browser.urlbar.merino.clientVariants", "");
 
 // OHTTP hpke for DAP
-pref("dap.ohttp.hpke", "gAAgJSO22Y3HKzRSese15JtQVuuFfOIcTrZ56lQ5kDQwS0oABAABAAE");
+pref("dap.ohttp.hpke", "", locked);
 
 // OHTTP relay URL for DAP
-pref("dap.ohttp.relayURL", "https://mozilla-ohttp-dap.mozilla.fastly-edge.com/");
+pref("dap.ohttp.relayURL", "", locked);
 
 // Enable site specific search result.
 pref("browser.urlbar.contextualSearch.enabled", true);
@@ -1019,7 +1019,7 @@ pref("browser.search.separatePrivateDefault.featureGate", false);
 pref("browser.search.separatePrivateDefault.ui.banner.max", 0);
 
 // Enables search SERP telemetry page categorization.
-pref("browser.search.serpEventTelemetryCategorization.enabled", true);
+pref("browser.search.serpEventTelemetryCategorization.enabled", false, locked);
 
 // A count of Glean SERP categorization event metrics that have been recorded
 // but not yet submitted in a ping. Needed to prevent sending a ping with only
@@ -1562,7 +1562,7 @@ pref("accessibility.typeaheadfind.flashBar", 1);
 // Whether we had to hide the "Firefox Labs" section because it would be empty.
 pref("browser.preferences.experimental.hidden", false);
 // Whether we show the "More from Mozilla" section.
-pref("browser.preferences.moreFromMozilla", true);
+pref("browser.preferences.moreFromMozilla", false);
 // Whether we show the "AI Controls" pane.
 pref("browser.preferences.aiControls", true);
 // Whether to show unavailable AI controls regardless of region/locale
@@ -1992,8 +1992,8 @@ pref("browser.topsites.component.enabled", false);
 
 pref("browser.topsites.useRemoteSetting", true);
 // Fetch sponsored Top Sites from Mozilla Tiles Service (Contile)
-pref("browser.topsites.contile.enabled", true);
-pref("browser.topsites.contile.endpoint", "https://contile.services.mozilla.com/v1/tiles");
+pref("browser.topsites.contile.enabled", false, locked);
+pref("browser.topsites.contile.endpoint", "", locked);
 
 // Activates preloading of the new tab url.
 pref("browser.newtab.preload", true);
@@ -2037,11 +2037,11 @@ pref("browser.newtabpage.activity-stream.mobileDownloadModal.variant-b", false);
 pref("browser.newtabpage.activity-stream.mobileDownloadModal.variant-c", false);
 
 // Mozilla Ad Routing Service (MARS) unified ads service
-pref("browser.newtabpage.activity-stream.unifiedAds.tiles.enabled", true);
-pref("browser.newtabpage.activity-stream.unifiedAds.spocs.enabled", true);
-pref("browser.newtabpage.activity-stream.unifiedAds.endpoint", "https://ads.mozilla.org/");
-pref("browser.newtabpage.activity-stream.unifiedAds.adsFeed.enabled", false);
-pref("browser.newtabpage.activity-stream.unifiedAds.ohttp.enabled", true);
+pref("browser.newtabpage.activity-stream.unifiedAds.tiles.enabled", false, locked);
+pref("browser.newtabpage.activity-stream.unifiedAds.spocs.enabled", false, locked);
+pref("browser.newtabpage.activity-stream.unifiedAds.endpoint", "", locked);
+pref("browser.newtabpage.activity-stream.unifiedAds.adsFeed.enabled", false, locked);
+pref("browser.newtabpage.activity-stream.unifiedAds.ohttp.enabled", false, locked);
 
 // Weather widget for newtab
 pref("browser.newtabpage.activity-stream.showWeather", true);
@@ -2188,7 +2188,7 @@ pref("browser.newtabpage.activity-stream.discoverystream.ctaButtonSponsors", "")
 pref("browser.newtabpage.activity-stream.discoverystream.ctaButtonVariant", "");
 
 // Pref enabling content reporting
-pref("browser.newtabpage.activity-stream.discoverystream.reportAds.enabled", true);
+pref("browser.newtabpage.activity-stream.discoverystream.reportAds.enabled", false, locked);
 
 // List of regions that do not get stories, regardless of stories-region-locale-config.
 pref("browser.newtabpage.activity-stream.discoverystream.region-stories-block", "");
@@ -2242,25 +2242,29 @@ pref("browser.newtabpage.activity-stream.discoverystream.region-basic-config", "
 pref("browser.newtabpage.activity-stream.discoverystream.pocket-feed-parameters", "");
 pref("browser.newtabpage.activity-stream.discoverystream.merino-feed-experiment", false);
 
-pref("browser.newtabpage.activity-stream.telemetry.privatePing.enabled", true);
+pref("browser.newtabpage.activity-stream.telemetry", false, locked);
+pref("browser.newtabpage.activity-stream.feeds.telemetry", false, locked);
+pref("browser.newtabpage.activity-stream.telemetry.privatePing.enabled", false, locked);
+pref("browser.newtabpage.activity-stream.showSponsored", false, locked);
+pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false, locked);
 
 // This preference isn't read anymore, but kept around until we eventually end
 // the rollout that's been setting it. Then we can remove the default here, and
 // not leave any lingering preferences lying around.
-pref("browser.newtabpage.activity-stream.telemetry.privatePing.redactNewtabPing.enabled", true);
+pref("browser.newtabpage.activity-stream.telemetry.privatePing.redactNewtabPing.enabled", false, locked);
 
 pref("browser.newtabpage.activity-stream.telemetry.privatePing.minSubmissionDelayMs", 1000);
 pref("browser.newtabpage.activity-stream.telemetry.privatePing.maxSubmissionDelayMs", 6000);
 
 // Report roughly how long the user read an organic story they opened from
 // New Tab, on the click event in the New Tab content Ping.
-pref("browser.newtabpage.activity-stream.telemetry.privatePing.dwellTime.enabled", false);
+pref("browser.newtabpage.activity-stream.telemetry.privatePing.dwellTime.enabled", false, locked);
 // Scale of the Laplace noise each reported dwell time is multiplied by. A
 // string, since prefs have no floating point type.
 pref("browser.newtabpage.activity-stream.telemetry.privatePing.dwellTime.noiseScale", "0.05");
 
   // Include differentialy private inferred New Tab interests with New Tab content Ping. Only used when user has enabled personalization.
-pref("browser.newtabpage.activity-stream.telemetry.privatePing.inferredInterests.enabled", false);
+pref("browser.newtabpage.activity-stream.telemetry.privatePing.inferredInterests.enabled", false, locked);
 
 // surface ID sent from merino to the client from the curated-recommendations request
 pref("browser.newtabpage.activity-stream.telemetry.surfaceId", "");
@@ -2328,9 +2332,9 @@ pref("nimbus.firstUpdateComplete", false);
 pref("app.normandy.run_interval_seconds", 21600); // 6 hours
 pref("app.normandy.shieldLearnMoreUrl", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/shield");
 #ifdef MOZ_DATA_REPORTING
-  pref("app.shield.optoutstudies.enabled", true);
+  pref("app.shield.optoutstudies.enabled", false, locked);
 #else
-  pref("app.shield.optoutstudies.enabled", false);
+  pref("app.shield.optoutstudies.enabled", false, locked);
 #endif
 
 // Enable the targeting context telemetry by default, but allow it to be
@@ -2338,13 +2342,13 @@ pref("app.normandy.shieldLearnMoreUrl", "https://support.mozilla.org/1/firefox/%
 // See-also: https://bugzilla.mozilla.org/show_bug.cgi?id=1936317
 // See-also: https://bugzilla.mozilla.org/show_bug.cgi?id=1936319
 #if defined(MOZ_ARTIFACT_BUILDS)
-  pref("nimbus.telemetry.targetingContextEnabled", false);
+  pref("nimbus.telemetry.targetingContextEnabled", false, locked);
 #else
-  pref("nimbus.telemetry.targetingContextEnabled", true);
+  pref("nimbus.telemetry.targetingContextEnabled", false, locked);
 #endif
 
 // Enable Rollouts by default.
-pref("nimbus.rollouts.enabled", true);
+pref("nimbus.rollouts.enabled", false, locked);
 
 // Nimbus QA prefs. Used to monitor pref-setting test experiments.
 pref("nimbus.qa.pref-1", "default");
@@ -2710,10 +2714,10 @@ pref("identity.fxaccounts.commands.remoteTabManagement.enabled", true);
 
 // Controls whether or not the client association ping has values set on it
 // when the sync-ui-state:update notification fires.
-pref("identity.fxaccounts.telemetry.clientAssociationPing.enabled", true);
+pref("identity.fxaccounts.telemetry.clientAssociationPing.enabled", false, locked);
 
 // Controls whether the fxAccouintsClientInfo ping is submitted.
-pref("identity.fxaccounts.telemetry.clientInfoPing.enabled", true);
+pref("identity.fxaccounts.telemetry.clientInfoPing.enabled", false, locked);
 
 // Note: when media.gmp-*.visible is true, provided we're running on a
 // supported platform/OS version, the corresponding CDM appears in the
@@ -2778,21 +2782,40 @@ pref("browser.translations.companionButton.enabled", true);
 // Enable the Translations QuickAction in the URL bar.
 pref("browser.translations.quickAction.enabled", true);
 
-// Telemetry settings.
+// Telemetry settings (permanently disabled and locked on desktop).
+pref("datareporting.policy.dataSubmissionEnabled", false, locked);
+pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true, locked);
+pref("datareporting.healthreport.uploadEnabled", false, locked);
+pref("datareporting.usage.uploadEnabled", false, locked);
+pref("toolkit.telemetry.enabled", false, locked);
+pref("toolkit.telemetry.unified", false, locked);
+pref("toolkit.telemetry.server", "", locked);
+pref("toolkit.telemetry.server_owner", "", locked);
+pref("toolkit.telemetry.dap.leader.url", "", locked);
+pref("toolkit.telemetry.dap.leader.hpke", "", locked);
+pref("toolkit.telemetry.dap.helper.url", "", locked);
+pref("toolkit.telemetry.dap.helper.hpke", "", locked);
+pref("toolkit.telemetry.user_characteristics_ping.opt-out", true, locked);
+pref("browser.ping-centre.telemetry", false, locked);
+pref("dom.private-attribution.submission.enabled", false, locked);
 // Determines if Telemetry pings can be archived locally.
-pref("toolkit.telemetry.archive.enabled", true);
+pref("toolkit.telemetry.archive.enabled", false, locked);
 // Enables sending the shutdown ping when Firefox shuts down.
-pref("toolkit.telemetry.shutdownPingSender.enabled", true);
+pref("toolkit.telemetry.shutdownPingSender.enabled", false, locked);
 // Enables using the `pingsender` background task.
-pref("toolkit.telemetry.shutdownPingSender.backgroundtask.enabled", false);
+pref("toolkit.telemetry.shutdownPingSender.backgroundtask.enabled", false, locked);
 // Enables sending the shutdown ping using the pingsender from the first session.
-pref("toolkit.telemetry.shutdownPingSender.enabledFirstSession", false);
+pref("toolkit.telemetry.shutdownPingSender.enabledFirstSession", false, locked);
 // Enables sending a duplicate of the first shutdown ping from the first session.
-pref("toolkit.telemetry.firstShutdownPing.enabled", true);
+pref("toolkit.telemetry.firstShutdownPing.enabled", false, locked);
 // Enables sending the 'new-profile' ping on new profiles.
-pref("toolkit.telemetry.newProfilePing.enabled", true);
+pref("toolkit.telemetry.newProfilePing.enabled", false, locked);
 // Enables sending 'bhr' pings when the browser hangs.
-pref("toolkit.telemetry.bhrPing.enabled", true);
+pref("toolkit.telemetry.bhrPing.enabled", false, locked);
+// Enables the periodic health ping.
+pref("toolkit.telemetry.healthping.enabled", false, locked);
+// Enables the update ping.
+pref("toolkit.telemetry.updatePing.enabled", false, locked);
 
 // Enable GMP support in the addon manager.
 pref("media.gmp-provider.enabled", true);
@@ -3173,9 +3196,9 @@ pref("browser.autocomplete.removeRecords.enabled", false);
 // crash reports, and then show a notification for submitting
 // those reports.
 #ifdef NIGHTLY_BUILD
-  pref("browser.crashReports.unsubmittedCheck.enabled", true);
+  pref("browser.crashReports.unsubmittedCheck.enabled", false, locked);
 #else
-  pref("browser.crashReports.unsubmittedCheck.enabled", false);
+  pref("browser.crashReports.unsubmittedCheck.enabled", false, locked);
 #endif
 
 // chancesUntilSuppress is how many times we'll show the unsubmitted
@@ -3183,7 +3206,7 @@ pref("browser.autocomplete.removeRecords.enabled", false);
 // without a user choice before we suppress the notification for
 // some number of days.
 pref("browser.crashReports.unsubmittedCheck.chancesUntilSuppress", 4);
-pref("browser.crashReports.unsubmittedCheck.autoSubmit2", false);
+pref("browser.crashReports.unsubmittedCheck.autoSubmit2", false, locked);
 
 // Whether the browser should periodically prune stale crash-related files
 // (InstallTime markers, old submitted/pending reports, and the pending-report
@@ -3262,7 +3285,7 @@ pref("network.trr_ui.fallback_was_checked", true);
 #endif
 
 // Enable personalized extension recommendations
-pref("browser.discovery.enabled", true);
+pref("browser.discovery.enabled", false, locked);
 
 pref("browser.engagement.recent_visited_origins.expiry", 86400); // 24 * 60 * 60 (24 hours in seconds)
 pref("browser.engagement.downloads-button.has-used", false);

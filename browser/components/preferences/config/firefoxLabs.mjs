@@ -103,11 +103,6 @@ function createDescriptionAndReset(container) {
   description.classList.add("firefoxLabs-description");
   document.l10n.setAttributes(description, "pane-experimental-description4");
 
-  let link = document.createElement("a", { is: "moz-support-link" });
-  link.setAttribute("data-l10n-name", "data-collection");
-  link.setAttribute("support-page", "technical-and-interaction-data");
-  description.append(link);
-
   container.append(description);
 
   let resetButton = document.createElement("moz-button");

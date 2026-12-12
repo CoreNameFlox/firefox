@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
 import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 import { HPKEConfigManager } from "resource://gre/modules/HPKEConfigManager.sys.mjs";
 
@@ -70,6 +71,9 @@ export const DAPSender = new (class {
    * values advertised by servers.
    */
   async checkHpkeKeys() {
+    if (AppConstants.platform != "android") {
+      return;
+    }
     async function check_key(url, expected) {
       let response = await fetch(url + "/hpke_config");
       let body = await response.arrayBuffer();
@@ -99,6 +103,9 @@ export const DAPSender = new (class {
    *   Options to pass to sendDAPMeasurement.
    */
   async sendTestReports(tasks, options = {}) {
+    if (AppConstants.platform != "android") {
+      return;
+    }
     for (let task of tasks) {
       let measurement;
       if (task.vdaf == "sum") {
@@ -125,6 +132,9 @@ export const DAPSender = new (class {
    *   Array of task definitions to send test reports for.
    */
   async timedSendTestReports(tasks) {
+    if (AppConstants.platform != "android") {
+      return;
+    }
     lazy.logConsole.debug("Sending on timer.");
     await this.sendTestReports(tasks);
     lazy.setTimeout(
@@ -159,6 +169,9 @@ export const DAPSender = new (class {
    *   If an OHTTP relay is specified, the reports are uploaded over OHTTP.
    */
   async sendDAPMeasurement(task, measurement, options = {}) {
+    if (AppConstants.platform != "android") {
+      return;
+    }
     try {
       const controller = new AbortController();
       lazy.setTimeout(() => controller.abort(), options.timeout ?? 30_000);
@@ -278,6 +291,9 @@ export const DAPSender = new (class {
    * @returns {Promise<undefined>} Once the attempt to send the report completes, whether or not it was successful.
    */
   async sendReport(leader_endpoint, task_id, report, abortSignal, options) {
+    if (AppConstants.platform != "android") {
+      return;
+    }
     const upload_path = leader_endpoint + "/tasks/" + task_id + "/reports";
     try {
       let requestOptions = {

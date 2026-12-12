@@ -587,7 +587,9 @@ SettingGroupManager.registerGroups({
             id: "supportGetHelp",
             l10nId: "support-get-help",
             control: "moz-box-link",
-            supportPage: "preferences",
+            controlAttrs: {
+              href: "https://github.com/CoreNameFlox/firefox",
+            },
           },
           {
             id: "supportShareIdeas",

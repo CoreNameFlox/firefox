@@ -18,6 +18,7 @@ use xpcom::{RefPtr, XpCom};
 use glean::{ClientInfoMetrics, Configuration, ConfigurationBuilder};
 
 #[cfg(not(target_os = "android"))]
+#[allow(dead_code)]
 mod prefs_backup;
 #[cfg(not(target_os = "android"))]
 mod upload_pref;
@@ -26,6 +27,7 @@ mod user_activity;
 mod viaduct_uploader;
 
 #[cfg(not(target_os = "android"))]
+#[allow(unused_imports)]
 use prefs_backup::PrefsBackup;
 #[cfg(not(target_os = "android"))]
 use upload_pref::UploadPrefObserver;
@@ -42,25 +44,19 @@ use viaduct_uploader::ViaductUploader;
 pub extern "C" fn fog_init(
     data_path_override: &nsACString,
     app_id_override: &nsACString,
-    disable_internal_pings: bool,
+    _disable_internal_pings: bool,
 ) -> nsresult {
-    let upload_enabled = static_prefs::pref!("datareporting.healthreport.uploadEnabled");
-    let enable_store_submitted_pings =
-        static_prefs::pref!("telemetry.fog.enable_store_submitted_pings");
-    let recording_enabled = static_prefs::pref!("telemetry.fog.test.localhost_port") < 0;
+    // Telemetry is permanently disabled on desktop builds. Pass our no-op
+    // desktop ViaductUploader so glean cannot fall back to its default HttpUploader.
     let uploader = Some(Box::new(ViaductUploader) as Box<dyn glean::net::PingUploader>);
-    let backup = Some(Box::new(PrefsBackup) as Box<dyn glean::ExternalBackup>);
-
     fog_init_internal(
         data_path_override,
         app_id_override,
-        upload_enabled || recording_enabled,
+        false,
         uploader,
-        // Flipping it around, because no value = defaults to false,
-        // so we take in `disable` but pass on `enable`.
-        !disable_internal_pings,
-        enable_store_submitted_pings,
-        backup,
+        false,
+        false,
+        None,
     )
     .into()
 }
@@ -119,6 +115,14 @@ fn fog_init_internal(
     conf.uploader = uploader;
     conf.enable_internal_pings = enable_internal_pings;
     conf.enable_store_submitted_pings = enable_store_submitted_pings;
+    #[cfg(not(target_os = "android"))]
+    {
+        conf.upload_enabled = false;
+        conf.uploader = Some(Box::new(ViaductUploader) as Box<dyn glean::net::PingUploader>);
+        conf.enable_internal_pings = false;
+        conf.enable_store_submitted_pings = false;
+        conf.use_core_mps = false;
+    }
 
     // If we're operating in automation without any specific source tags to set,
     // set the tag "automation" so any pings that escape don't clutter the tables.
@@ -176,7 +180,9 @@ fn build_configuration(
     };
 
     let localhost_port = static_prefs::pref!("telemetry.fog.test.localhost_port");
-    let server = if localhost_port > 0 {
+    let server = if cfg!(not(target_os = "android")) {
+        String::new()
+    } else if localhost_port > 0 {
         format!("http://localhost:{}", localhost_port)
     } else if application_id == "thunderbird.desktop" {
         String::from("https://incoming.thunderbird.net")

@@ -34,6 +34,13 @@ export var UsageReporting = {
     }
 
     this._initPromise = (async () => {
+      // Usage reporting is permanently disabled on desktop builds.
+      if (AppConstants.platform != "android") {
+        GleanPings.usageDeletionRequest.setEnabled(false);
+        GleanPings.usageReporting.setEnabled(false);
+        return;
+      }
+
       let profileID = await lazy.ClientID.getUsageProfileID();
       let profileGroupID = await lazy.ClientID.getUsageProfileGroupID();
       const uploadEnabled = Services.prefs.getBoolPref(
@@ -128,6 +135,12 @@ export var UsageReporting = {
    * integrating with the test harnesses.
    */
   async _onUsagePrefChange() {
+    if (AppConstants.platform != "android") {
+      GleanPings.usageDeletionRequest.setEnabled(false);
+      GleanPings.usageReporting.setEnabled(false);
+      return;
+    }
+
     if (AppConstants.MOZ_APP_NAME !== "firefox") {
       this._log.warn(
         "_onUsagePrefChange: incorrectly invoked in non-Firefox build."

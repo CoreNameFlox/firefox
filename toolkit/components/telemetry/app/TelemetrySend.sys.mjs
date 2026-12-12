@@ -1587,6 +1587,11 @@ export var TelemetrySendImpl = {
    * @return {boolean} True if pings can be send to the servers, false otherwise.
    */
   sendingEnabled(ping = null) {
+    // Telemetry upload is permanently disabled on desktop builds.
+    if (AppConstants.platform != "android") {
+      return false;
+    }
+
     // We only send pings from official builds, but allow overriding this for tests.
     if (
       !Services.telemetry.isOfficialTelemetry &&

@@ -108,33 +108,8 @@ class NewTabAttributionService {
    * @param {*} params - Attribution task details & partner, to enable attribution matching
    *  with this event and submission to DAP.
    */
-  async onAttributionEvent(type, params) {
-    try {
-      const now = this.#now();
-
-      if (
-        !params ||
-        !params.partner_id ||
-        params.index === undefined ||
-        params.index === null
-      ) {
-        return;
-      }
-
-      const impression = await this.#getImpression(params.partner_id, {
-        conversion: {
-          index: params.index,
-        },
-      });
-
-      const prop = this.#getModelProp(type);
-      impression.lastImpression = now;
-      impression[prop] = now;
-
-      await this.#updateImpression(params.partner_id, impression);
-    } catch (e) {
-      console.error(e);
-    }
+  async onAttributionEvent(_type, _params) {
+    // Attribution reporting is disabled on desktop builds.
   }
 
   /**
@@ -182,82 +157,8 @@ class NewTabAttributionService {
    *  'click': attributes the most recent eligible click event.
    *  'default': attributes the most recent eligible event of any type.
    */
-  async onAttributionConversion(partnerId, lookbackDays, impressionType) {
-    try {
-      const trainhopConfig = this.#getTrainhopConfig();
-      const attributionConfig = trainhopConfig.attribution || {};
-
-      const maxLookbackDays =
-        attributionConfig.maxLookbackDays ?? MAX_LOOKBACK_DAYS;
-      const maxConversions =
-        attributionConfig.maxConversions ?? MAX_CONVERSIONS;
-
-      if (lookbackDays > maxLookbackDays) {
-        return;
-      }
-      // we don't want to request the gateway key at time of conversion to avoid an IP address leak
-      const dapHpke = Services.prefs.getCharPref(
-        DAP_HPKE_PREF,
-        "gAAgJSO22Y3HKzRSese15JtQVuuFfOIcTrZ56lQ5kDQwS0oABAABAAE"
-      );
-      const ohttpRelayURL = Services.prefs.getCharPref(
-        DAP_RELAY_PREF,
-        "https://mozilla-ohttp-dap.mozilla.fastly-edge.com/"
-      );
-      const now = this.#now();
-
-      const budget = await this.#getBudget(partnerId, now);
-      const impression = await this.#findImpression(
-        partnerId,
-        lookbackDays,
-        impressionType,
-        now
-      );
-
-      const receivedTaskConfig = await this.#getTaskConfig(partnerId);
-
-      if (!receivedTaskConfig) {
-        return;
-      }
-
-      // Need to rename task_id to id for DAP report submission.
-      const taskConfig = {
-        ...receivedTaskConfig,
-        id: receivedTaskConfig.task_id,
-      };
-
-      let measurement = receivedTaskConfig.default_measurement;
-      let budgetSpend = 0;
-      if (budget.conversions < maxConversions && impression) {
-        budgetSpend = 1;
-        const conversionIndex = impression.conversion.index;
-        if (
-          receivedTaskConfig.length > conversionIndex &&
-          conversionIndex !== undefined
-        ) {
-          measurement = conversionIndex;
-        }
-      }
-
-      await this.#updateBudget(budget, budgetSpend, partnerId);
-
-      const options = {};
-      if (dapHpke) {
-        options.ohttp_hpke = lazy.HPKEConfigManager.decodeKey(dapHpke);
-      }
-
-      if (ohttpRelayURL) {
-        options.ohttp_relay = ohttpRelayURL;
-      }
-
-      await this.#dapSender.sendDAPMeasurement(
-        taskConfig,
-        measurement,
-        options
-      );
-    } catch (e) {
-      console.error(e);
-    }
+  async onAttributionConversion(_partnerId, _lookbackDays, _impressionType) {
+    // Attribution reporting is disabled on desktop builds.
   }
 
   /**

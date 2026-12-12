@@ -2,12 +2,18 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+#[allow(unused_imports)]
 use glean::net::{CapablePingUploadRequest, PingUploadRequest, PingUploader, UploadResult};
+#[allow(unused_imports)]
 use once_cell::sync::OnceCell;
+#[allow(unused_imports)]
 use std::sync::Once;
+#[allow(unused_imports)]
 use url::Url;
+#[allow(unused_imports)]
 use viaduct::{Request, ViaductError::*};
 
+#[allow(dead_code)]
 extern "C" {
     fn FOG_TooLateToSend() -> bool;
 }
@@ -23,6 +29,13 @@ impl PingUploader for ViaductUploader {
     ///
     /// * `upload_request` - the ping and its metadata to upload.
     fn upload(&self, upload_request: CapablePingUploadRequest) -> UploadResult {
+        #[cfg(not(target_os = "android"))]
+        {
+            let _ = upload_request;
+            return UploadResult::done();
+        }
+        #[cfg(target_os = "android")]
+        {
         let mut requires_ohttp = false;
         let upload_request = match upload_request.capable(|capabilities| {
             requires_ohttp = capabilities == ["ohttp"];
@@ -92,9 +105,11 @@ impl PingUploader for ViaductUploader {
                 | ViaductUploaderError::Fatal,
             ) => UploadResult::unrecoverable_failure(),
         }
+        }
     }
 }
 
+#[allow(dead_code)]
 fn viaduct_upload(upload_request: PingUploadRequest) -> Result<UploadResult, ViaductUploaderError> {
     let parsed_url = Url::parse(&upload_request.url)?;
 
@@ -110,10 +125,12 @@ fn viaduct_upload(upload_request: PingUploadRequest) -> Result<UploadResult, Via
     Ok(UploadResult::http_status(res.status as i32))
 }
 
+#[allow(dead_code)]
 fn should_ohttp_upload(upload_request: &PingUploadRequest) -> bool {
     !upload_request.body_has_info_sections
 }
 
+#[allow(dead_code)]
 fn ohttp_upload(
     upload_request: PingUploadRequest,
     localhost_port: i32,
@@ -164,6 +181,7 @@ fn ohttp_upload(
     }
 }
 
+#[allow(dead_code)]
 fn get_config(localhost_port: i32) -> Result<Vec<u8>, ViaductUploaderError> {
     let parsed_config_url = if localhost_port > 0 {
         Url::parse(&format!("http://localhost:{localhost_port}/ohttp-configs"))?
@@ -178,6 +196,7 @@ fn get_config(localhost_port: i32) -> Result<Vec<u8>, ViaductUploaderError> {
 
 /// Encode the ping upload request in binary HTTP.
 /// (draft-ietf-httpbis-binary-message)
+#[allow(dead_code)]
 fn bhttp_encode(upload_request: PingUploadRequest) -> Result<Vec<u8>, ViaductUploaderError> {
     let parsed_url = Url::parse(&upload_request.url)?;
     let mut message = bhttp::Message::request(
@@ -203,6 +222,7 @@ fn bhttp_encode(upload_request: PingUploadRequest) -> Result<Vec<u8>, ViaductUpl
 }
 
 /// Unioned error across upload backends.
+#[allow(dead_code)]
 #[derive(Debug, thiserror::Error)]
 enum ViaductUploaderError {
     #[error("bhttp::Error {0}")]

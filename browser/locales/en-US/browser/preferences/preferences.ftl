@@ -150,7 +150,7 @@ settings-pane-labs-title2 = { -firefoxlabs-brand-name }
 
 settings-pane-labs-header =
     .heading = { -firefoxlabs-brand-name }
-pane-experimental-description4 = Give our experimental features a try! They’re in development and evolving, which could impact how { -brand-short-name } works. We only receive data about your use of these features if you have <a data-l10n-name="data-collection">technical and interaction data</a> turned on.
+pane-experimental-description4 = Give our experimental features a try! They’re in development and evolving, which could impact how { -brand-short-name } works.
 
 pane-experimental-reset =
   .label = Restore Defaults
@@ -1797,10 +1797,10 @@ content-blocking-option-private =
 ## Privacy Section - Permissions
 
 permissions-data-section =
-    .heading = Permissions and data
+    .heading = Permissions
 
-pane-permissions-data-title2 = Permissions and data
-  .title = Permissions and data
+pane-permissions-data-title2 = Permissions
+  .title = Permissions
 
 notifications-section-header =
     .heading = Notifications
@@ -1969,51 +1969,6 @@ permissions-allow-app-links =
 permissions-app-links-manage-button =
     .label = Manage blocked sites
     .accesskey = M
-
-## Privacy Section - Data Collection
-
-# The search keyword isn't shown to users but is used to find relevant settings in about:preferences.
-data-collection =
-    .label = { -brand-short-name } data collection and use
-    .description = We strive to provide you with choices and collect only the minimal data necessary to improve { -brand-product-name } for everyone.
-    .searchkeywords = telemetry
-data-collection-link = View Privacy Notice
-data-collection-preferences-across-profiles =
-    .message = These settings apply to every { -brand-product-name } profile on this device.
-data-collection-profiles-link = View all profiles
-data-collection-health-report-telemetry-disabled =
-    .message = You’re no longer allowing { -vendor-short-name } to capture technical and interaction data. All past data will be deleted within 30 days.
-data-collection-health-report =
-    .label = Send technical and interaction data to { -vendor-short-name }
-    .accesskey = r
-    .description = This helps us improve { -brand-product-name } features, performance, and stability.
-data-collection-health-report-disabled =
-    .label = Send technical and interaction data to { -vendor-short-name }
-    .accesskey = r
-    .description = Data reporting is disabled for this build configuration.
-data-collection-run-studies =
-    .label = Allow { -brand-short-name } to run feature studies
-    .description = { -brand-short-name } randomly selects users to test features, which helps improve quality for everyone.
-data-collection-studies-link =
-    .label = View { -brand-short-name } studies
-data-collection-backlogged-crash-reports =
-    .label = Automatically send crash reports
-    .description = This helps { -vendor-short-name } diagnose and fix issues with the browser. Reports may include personal or sensitive data.
-    .accesskey = c
-data-collection-usage-ping =
-    .label = Send daily usage ping to { -vendor-short-name }
-    .description = This helps { -vendor-short-name } to estimate active users.
-    .accesskey = u
-
-backup-multi-profile-warning-message =
-    .message = To make sure this change is included in your backups, open each profile and choose “Backup now” in Settings.
-
-nimbus-rollouts =
-    .label = Allow { -brand-short-name } to improve features, performance, and stability between updates
-    .description = Changes will be rolled out remotely.
-addon-recommendations3 =
-    .label = Allow personalized extension recommendations
-    .description = Get extension recommendations to improve your browsing experience.
 
 ## Privacy Section - Security
 ##

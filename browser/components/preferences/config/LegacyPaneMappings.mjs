@@ -11,6 +11,7 @@
 // from the legacy caller verbatim.
 export const LEGACY_PANE_MAPPINGS = new Map([
   ["privacy-permissions", { category: "permissionsData" }],
+  ["privacy-reports", { category: "permissionsData" }],
 
   ["privacy-sitedata", { category: "privacy", subcategory: "sitedata" }],
   ["privacy-vpn", { category: "privacy", subcategory: "vpn" }],
@@ -71,7 +72,6 @@ export const LEGACY_PANE_MAPPINGS = new Map([
     "privacy-permissions-block-popups",
     { category: "permissionsData", subcategory: "permissions-block-popups" },
   ],
-  ["privacy-reports", { category: "permissionsData", subcategory: "reports" }],
   ["privacy-privacy-segmentation", { category: "privacy" }],
 
   ["privacy-logins", { category: "passwordsAutofill", subcategory: "logins" }],
