@@ -248,9 +248,11 @@ function promiseLoadSubDialog(aURL) {
 }
 
 async function openPreferencesViaOpenPreferencesAPI(aPane, aOptions) {
-  let finalPaneEvent = Services.prefs.getBoolPref("identity.fxaccounts.enabled")
-    ? "sync-pane-loaded"
-    : "privacy-pane-loaded";
+  let finalPaneEvent = Services.prefs.getBoolPref(
+    "browser.settings-redesign.enabled"
+  )
+    ? "home-pane-loaded"
+    : "general-pane-loaded";
   let finalPrefPaneLoaded = TestUtils.topicObserved(finalPaneEvent, () => true);
   gBrowser.selectedTab = BrowserTestUtils.addTab(gBrowser, "about:blank", {
     allowInheritPrincipal: true,

@@ -108,13 +108,13 @@ add_task(async function test_newSubPaneDestinations() {
     `trackingprotection should be mapped to ${expected.subcategory}`
   );
 
-  expected = { category: "sync", subcategory: null };
+  expected = { category: "general", subcategory: null };
   actual = resolveLegacyCategory("general");
 
   Assert.equal(
     actual.category,
     expected.category,
-    "general category should be mapped to sync"
+    "general category should be unchanged"
   );
   Assert.equal(
     actual.subcategory,

@@ -391,7 +391,7 @@ const CONFIG_PANES = Object.freeze({
       "chrome://browser/content/preferences/config/passwords-autofill.mjs",
   },
   profiles: {
-    parent: srdSectionEnabled("sync") ? "sync" : "general",
+    parent: "general",
     l10nId: "preferences-profiles-group-header",
     groupIds: ["profilePane"],
   },
@@ -472,21 +472,6 @@ const CONFIG_PANES = Object.freeze({
     ],
     iconSrc: "chrome://browser/skin/preferences/category-search.svg",
     module: "chrome://browser/content/preferences/config/search.mjs",
-  },
-  sync: {
-    l10nId: "account-sync-section",
-    iconSrc: "chrome://browser/skin/fxa/avatar-empty.svg",
-    groupIds: [
-      "defaultBrowserSync",
-      "accountDisabled",
-      "account",
-      "sync",
-      "importBrowserData",
-      "profiles",
-      "backup",
-      "referrals",
-    ],
-    module: "chrome://browser/content/preferences/config/account-sync.mjs",
   },
   tabsBrowsing: {
     l10nId: "tabs-browsing-section",
@@ -727,9 +712,9 @@ async function gotoPref(
   let redesignEnabled = srdSectionPrefs.all;
   let categories = document.getElementById("categories");
   const kDefaultCategoryInternalName = redesignEnabled
-    ? "paneSync"
+    ? "paneHome"
     : "paneGeneral";
-  const kDefaultCategory = redesignEnabled ? "sync" : "general";
+  const kDefaultCategory = redesignEnabled ? "home" : "general";
   let hash = document.location.hash;
   let category = aCategory || hash.substring(1) || kDefaultCategoryInternalName;
 

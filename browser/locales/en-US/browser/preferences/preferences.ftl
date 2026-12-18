@@ -1245,12 +1245,6 @@ containers-site-remove-button =
 
 ## Account and sync
 
-account-sync-section =
-    .heading = Account and sync
-
-pane-account-sync-title2 = Account and sync
-    .title = Account and sync
-
 sync-group-label =
     .label = Sync
 
