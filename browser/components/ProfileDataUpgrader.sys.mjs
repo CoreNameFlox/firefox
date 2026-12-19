@@ -306,17 +306,6 @@ export let ProfileDataUpgrader = {
       );
     }
 
-    // Renamed and flipped the logic of a pref to make its purpose more clear.
-    if (existingDataVersion < 105) {
-      const oldPrefName = "browser.urlbar.imeCompositionClosesPanel";
-      const oldPrefValue = Services.prefs.getBoolPref(oldPrefName, true);
-      Services.prefs.setBoolPref(
-        "browser.urlbar.keepPanelOpenDuringImeComposition",
-        !oldPrefValue
-      );
-      Services.prefs.clearUserPref(oldPrefName);
-    }
-
     if (existingDataVersion < 107) {
       // Migrate old http URIs for mailto handlers to their https equivalents.
       // The handler service will do this. We need to wait with migrating

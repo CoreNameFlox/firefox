@@ -59,23 +59,18 @@ add_task(async function () {
     await PlacesUtils.history.clear();
   });
 
-  // Test both pref values.
-  for (let val of [true, false]) {
-    await SpecialPowers.pushPrefEnv({
-      set: [["browser.urlbar.keepPanelOpenDuringImeComposition", val]],
-    });
-    await test_composition(val);
-    await test_composition_searchMode_preview(val);
-    await test_composition_tabToSearch(val);
-    await test_composition_searchMode_autofill(val);
-    await test_composition_autofill(val);
-    await test_composition_cancel_autofill(val);
-    await test_spurious_empty_composition(val);
-  }
+  await test_composition();
+  await test_composition_searchMode_preview();
+  await test_composition_tabToSearch();
+  await test_composition_searchMode_autofill();
+  await test_composition_autofill();
+  await test_composition_cancel_autofill();
+  await test_spurious_empty_composition();
+
   await UrlbarTestUtils.promisePopupClose(window, () => gURLBar.blur());
 });
 
-async function test_composition(keepPanelOpenDuringImeComposition) {
+async function test_composition() {
   gURLBar.focus();
   await UrlbarTestUtils.promisePopupClose(window);
 
@@ -96,9 +91,9 @@ async function test_composition(keepPanelOpenDuringImeComposition) {
 
   info("Check the panel state starting from an open panel.");
   Assert.ok(UrlbarTestUtils.isPopupOpen(window), "Popup should be open");
-  composeAndCheckPanel("t", keepPanelOpenDuringImeComposition);
+  composeAndCheckPanel("t", false);
   Assert.equal(gURLBar.value, "Int", "Check urlbar value");
-  composeAndCheckPanel("te", keepPanelOpenDuringImeComposition);
+  composeAndCheckPanel("te", false);
   Assert.equal(gURLBar.value, "Inte", "Check urlbar value");
 
   // Committing composition should open the popup.
@@ -112,9 +107,9 @@ async function test_composition(keepPanelOpenDuringImeComposition) {
 
   info("If composition is cancelled, the value shouldn't be changed.");
   Assert.ok(UrlbarTestUtils.isPopupOpen(window), "Popup should be open");
-  composeAndCheckPanel("r", keepPanelOpenDuringImeComposition);
+  composeAndCheckPanel("r", false);
   Assert.equal(gURLBar.value, "Inter", "Check urlbar value");
-  composeAndCheckPanel("", keepPanelOpenDuringImeComposition);
+  composeAndCheckPanel("", false);
   Assert.equal(gURLBar.value, "Inte", "Check urlbar value");
   // Canceled compositionend should reopen the popup.
   await UrlbarTestUtils.promisePopupOpen(window, () => {
@@ -132,11 +127,11 @@ async function test_composition(keepPanelOpenDuringImeComposition) {
   Assert.ok(UrlbarTestUtils.isPopupOpen(window), "Popup should be open");
   EventUtils.synthesizeKey("VK_LEFT", { shiftKey: true });
   EventUtils.synthesizeKey("VK_LEFT", { shiftKey: true });
-  composeAndCheckPanel("t", keepPanelOpenDuringImeComposition);
+  composeAndCheckPanel("t", false);
   Assert.equal(gURLBar.value, "Int", "Check urlbar value");
-  composeAndCheckPanel("te", keepPanelOpenDuringImeComposition);
+  composeAndCheckPanel("te", false);
   Assert.equal(gURLBar.value, "Inte", "Check urlbar value");
-  composeAndCheckPanel("", keepPanelOpenDuringImeComposition);
+  composeAndCheckPanel("", false);
   Assert.equal(gURLBar.value, "In", "Check urlbar value");
 
   // Canceled compositionend should search the result with the latest value.
@@ -188,11 +183,11 @@ async function test_composition(keepPanelOpenDuringImeComposition) {
     "If popup is open at starting composition, the popup should be reopened after composition anyway."
   );
   Assert.ok(UrlbarTestUtils.isPopupOpen(window), "Popup should be open");
-  composeAndCheckPanel("I", keepPanelOpenDuringImeComposition);
+  composeAndCheckPanel("I", false);
   Assert.equal(gURLBar.value, "I", "Check urlbar value");
-  composeAndCheckPanel("In", keepPanelOpenDuringImeComposition);
+  composeAndCheckPanel("In", false);
   Assert.equal(gURLBar.value, "In", "Check urlbar value");
-  composeAndCheckPanel("", keepPanelOpenDuringImeComposition);
+  composeAndCheckPanel("", false);
   Assert.equal(gURLBar.value, "", "Check urlbar value");
   // A canceled compositionend should open the popup if it was open.
   await UrlbarTestUtils.promisePopupOpen(window, () => {
@@ -232,9 +227,7 @@ async function test_composition(keepPanelOpenDuringImeComposition) {
   Assert.equal(gURLBar.value, "Mozilla.org/", "Check urlbar value");
 }
 
-async function test_composition_searchMode_preview(
-  keepPanelOpenDuringImeComposition
-) {
+async function test_composition_searchMode_preview() {
   if (UrlbarPrefs.getScotchBonnetPref("searchRestrictKeywords.featureGate")) {
     await SpecialPowers.pushPrefEnv({
       set: [
@@ -262,11 +255,8 @@ async function test_composition_searchMode_preview(
     entry: "keywordoffer",
   };
   await UrlbarTestUtils.assertSearchMode(window, expectedSearchMode);
-  composeAndCheckPanel("I", keepPanelOpenDuringImeComposition);
+  composeAndCheckPanel("I", false);
   Assert.equal(gURLBar.value, "I", "Check urlbar value");
-  if (keepPanelOpenDuringImeComposition) {
-    await UrlbarTestUtils.promiseSearchComplete(window);
-  }
   // Test that we are in confirmed search mode.
   await UrlbarTestUtils.assertSearchMode(window, {
     engineName: "Test",
@@ -278,7 +268,7 @@ async function test_composition_searchMode_preview(
   }
 }
 
-async function test_composition_tabToSearch(keepPanelOpenDuringImeComposition) {
+async function test_composition_tabToSearch() {
   info("Check Tab-to-Search is retained by composition");
 
   await UrlbarTestUtils.promiseAutocompleteResultPopup({
@@ -296,11 +286,8 @@ async function test_composition_tabToSearch(keepPanelOpenDuringImeComposition) {
     entry: "tabtosearch",
   };
   await UrlbarTestUtils.assertSearchMode(window, expectedSearchMode);
-  composeAndCheckPanel("I", keepPanelOpenDuringImeComposition);
+  composeAndCheckPanel("I", false);
   Assert.equal(gURLBar.value, "I", "Check urlbar value");
-  if (keepPanelOpenDuringImeComposition) {
-    await UrlbarTestUtils.promiseSearchComplete(window);
-  }
   // Test that we are in confirmed search mode.
   await UrlbarTestUtils.assertSearchMode(window, {
     engineName: "Test",
@@ -309,9 +296,7 @@ async function test_composition_tabToSearch(keepPanelOpenDuringImeComposition) {
   await UrlbarTestUtils.exitSearchMode(window);
 }
 
-async function test_composition_searchMode_autofill(
-  keepPanelOpenDuringImeComposition
-) {
+async function test_composition_searchMode_autofill() {
   // Enable autofilling for bookmarks.
   await SpecialPowers.pushPrefEnv({
     set: [["browser.urlbar.autoFill.adaptiveHistory.enabled", false]],
@@ -335,18 +320,14 @@ async function test_composition_searchMode_autofill(
     while (gURLBar.searchMode?.engineName != "Test") {
       EventUtils.synthesizeKey("KEY_Tab", {}, window);
     }
-    composeAndCheckPanel("日本語入力", keepPanelOpenDuringImeComposition);
+    composeAndCheckPanel("日本語入力", false);
 
-    let commit = () =>
+    await UrlbarTestUtils.promisePopupOpen(window, () => {
       EventUtils.synthesizeComposition({
         type: "compositioncommitasis",
         key: { key: "KEY_Enter" },
       });
-    if (keepPanelOpenDuringImeComposition) {
-      commit();
-    } else {
-      await UrlbarTestUtils.promisePopupOpen(window, commit);
-    }
+    });
     await UrlbarTestUtils.promiseSearchComplete(window);
 
     Assert.equal(gURLBar.value, "日本語入力");
@@ -361,17 +342,12 @@ async function test_composition_searchMode_autofill(
   await SpecialPowers.popPrefEnv();
 }
 
-async function test_composition_autofill(keepPanelOpenDuringImeComposition) {
+async function test_composition_autofill() {
   info("Check whether autofills or not");
   await UrlbarTestUtils.promisePopupClose(window);
 
   info("Check the urlbar value during composition");
   composeAndCheckPanel("m", false);
-
-  if (keepPanelOpenDuringImeComposition) {
-    info("Wait for search suggestions");
-    await UrlbarTestUtils.promiseSearchComplete(window);
-  }
 
   Assert.equal(
     gURLBar.value,
@@ -393,9 +369,7 @@ async function test_composition_autofill(keepPanelOpenDuringImeComposition) {
   gURLBar.value = "";
 }
 
-async function test_composition_cancel_autofill(
-  keepPanelOpenDuringImeComposition
-) {
+async function test_composition_cancel_autofill() {
   info("Canceled composition should not prevent autofill");
 
   gURLBar.focus();
@@ -409,23 +383,16 @@ async function test_composition_cancel_autofill(
   });
 
   // Start a composition with "o".
-  composeAndCheckPanel("o", keepPanelOpenDuringImeComposition);
+  composeAndCheckPanel("o", false);
 
   // Cancel the composition: the composed "o" is removed and the bar reverts to
   // "m". The input event should allow autofill regardless of event.data being empty.
-  if (!keepPanelOpenDuringImeComposition) {
-    await UrlbarTestUtils.promisePopupOpen(window, () => {
-      EventUtils.synthesizeComposition({
-        type: "compositioncommit",
-        data: "",
-      });
-    });
-  } else {
+  await UrlbarTestUtils.promisePopupOpen(window, () => {
     EventUtils.synthesizeComposition({
       type: "compositioncommit",
       data: "",
     });
-  }
+  });
   await UrlbarTestUtils.promiseSearchComplete(window);
   Assert.equal(
     gURLBar.value,
@@ -437,15 +404,7 @@ async function test_composition_cancel_autofill(
   gURLBar.value = "";
 }
 
-async function test_spurious_empty_composition(
-  keepPanelOpenDuringImeComposition
-) {
-  if (keepPanelOpenDuringImeComposition) {
-    // When the panel stays open during composition, compositionClosedPopup is
-    // never set, so this scenario doesn't apply.
-    return;
-  }
-
+async function test_spurious_empty_composition() {
   info(
     "Spurious empty composition after an open popup should not keep it closed"
   );

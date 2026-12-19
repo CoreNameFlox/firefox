@@ -762,13 +762,6 @@ pref("browser.urlbar.shortcuts.history", true);
 // 0 - never resolve; 1 - use heuristics (default); 2 - always resolve
 pref("browser.urlbar.dnsResolveSingleWordsAfterSearch", 0);
 
-// Whether the results panel should be kept open during IME composition.
-// The default value is false because some IME open a picker panel, and we end
-// up with two panels on top of each other. Since for now we can't detect that
-// we leave this choice to the user, hopefully in the future this can be flipped
-// for everyone.
-pref("browser.urlbar.keepPanelOpenDuringImeComposition", false);
-
 // Whether Firefox Suggest group labels are shown in the urlbar view.
 pref("browser.urlbar.groupLabels.enabled", true);
 
@@ -1559,8 +1552,6 @@ pref("accessibility.typeaheadfind.timeout", 5000);
 pref("accessibility.typeaheadfind.linksonly", false);
 pref("accessibility.typeaheadfind.flashBar", 1);
 
-// Whether we had to hide the "Firefox Labs" section because it would be empty.
-pref("browser.preferences.experimental.hidden", false);
 // Whether we show the "More from Mozilla" section.
 pref("browser.preferences.moreFromMozilla", false);
 // Whether we show the "AI Controls" pane.

@@ -115,33 +115,6 @@ export class AddonCard extends AboutAddonsHTMLElement {
             <div class="card-contents">
               <div class="addon-name-container">
                 <a
-                  class="addon-badge addon-badge-recommended"
-                  is="moz-support-link"
-                  support-page="add-on-badges"
-                  utm-content="promoted-addon-badge"
-                  data-l10n-id="addon-badge-recommended4"
-                  hidden
-                >
-                </a>
-                <a
-                  class="addon-badge addon-badge-line"
-                  is="moz-support-link"
-                  support-page="add-on-badges"
-                  utm-content="promoted-addon-badge"
-                  data-l10n-id="addon-badge-line4"
-                  hidden
-                >
-                </a>
-                <a
-                  class="addon-badge addon-badge-verified"
-                  is="moz-support-link"
-                  support-page="add-on-badges"
-                  utm-content="promoted-addon-badge"
-                  data-l10n-id="addon-badge-verified4"
-                  hidden
-                >
-                </a>
-                <a
                   class="addon-badge addon-badge-private-browsing-allowed"
                   is="moz-support-link"
                   support-page="extensions-pb"
@@ -616,16 +589,6 @@ export class AddonCard extends AboutAddonsHTMLElement {
         card.querySelector(".addon-badge-private-browsing-allowed").hidden =
           !isAllowed;
       });
-    }
-
-    // Show the recommended badges if needed.
-    // Plugins don't have recommendationStates, so ensure a default.
-    let states = addon.recommendationStates || [];
-    for (let badgeName of states) {
-      let badge = card.querySelector(`.addon-badge-${badgeName}`);
-      if (badge) {
-        badge.hidden = false;
-      }
     }
 
     // Update description.

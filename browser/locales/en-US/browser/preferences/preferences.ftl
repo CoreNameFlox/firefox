@@ -145,17 +145,6 @@ pane-languages-title2 = Languages
 preferences-languages-header3 =
     .heading = Languages
 
-settings-pane-labs-title2 = { -firefoxlabs-brand-name }
-  .title = { -firefoxlabs-brand-name }
-
-settings-pane-labs-header =
-    .heading = { -firefoxlabs-brand-name }
-pane-experimental-description4 = Give our experimental features a try! They’re in development and evolving, which could impact how { -brand-short-name } works.
-
-pane-experimental-reset =
-  .label = Restore Defaults
-  .accesskey = R
-
 help-button-label2 = { -brand-short-name } support
   .title = { -brand-short-name } support
 addons-button-label2 = Extensions and themes

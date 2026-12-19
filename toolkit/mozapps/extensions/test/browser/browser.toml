@@ -122,9 +122,6 @@ run-if = [
 
 ["browser_html_recent_updates.js"]
 
-["browser_html_recommendations.js"]
-https_first_disabled = true
-
 ["browser_html_scroll_restoration.js"]
 
 ["browser_html_sitepermission_addons.js"]

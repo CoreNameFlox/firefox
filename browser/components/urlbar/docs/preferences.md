@@ -349,11 +349,6 @@ browser.urlbar.unitConversion.suggestedIndex (integer, default: 1)
 
 : The index where we show unit conversion results.
 
-browser.urlbar.keepPanelOpenDuringImeComposition (boolean, default: false)
-
-: Whether the results panel should be kept open during IME composition. The
-  panel may overlap with the IME compositor panel.
-
 browser.urlbar.restyleSearches (boolean, default: false)
 
 : When true, URLs in the user's history that look like search result pages

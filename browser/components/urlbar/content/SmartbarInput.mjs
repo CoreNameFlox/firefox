@@ -6581,10 +6581,9 @@ ${
     // We should do nothing during composition or if composition was canceled
     // and we didn't close the popup on composition start.
     if (
-      !UrlbarPrefs.get("keepPanelOpenDuringImeComposition") &&
-      (compositionState == UrlbarShared.COMPOSITION.COMPOSING ||
-        (compositionState == UrlbarShared.COMPOSITION.CANCELED &&
-          !compositionClosedPopup))
+      compositionState == UrlbarShared.COMPOSITION.COMPOSING ||
+      (compositionState == UrlbarShared.COMPOSITION.CANCELED &&
+        !compositionClosedPopup)
     ) {
       return;
     }
@@ -6592,8 +6591,6 @@ ${
     // Don't autofill when the user is explicitly deleting content, pasting, or
     // undoing/redoing.
     const allowAutofill =
-      (!UrlbarPrefs.get("keepPanelOpenDuringImeComposition") ||
-        compositionState !== UrlbarShared.COMPOSITION.COMPOSING) &&
       !event.inputType?.startsWith("delete") &&
       !event.inputType?.startsWith("history") &&
       !UrlbarShared.isPasteEvent(event) &&
@@ -7082,10 +7079,6 @@ ${
     this.#compositionState = UrlbarShared.COMPOSITION.COMPOSING;
     this.#compositionHadText = false;
 
-    if (UrlbarPrefs.get("keepPanelOpenDuringImeComposition")) {
-      return;
-    }
-
     // Close the view. This will also stop searching.
     if (this.view.isOpen) {
       // We're closing the view, but we want to retain search mode if the
@@ -7112,13 +7105,11 @@ ${
       throw new Error("Trying to stop a non existing composition?");
     }
 
-    if (!UrlbarPrefs.get("keepPanelOpenDuringImeComposition")) {
-      // Clear the selection and the cached result, since they refer to the
-      // state before this composition. A new input even will be generated
-      // after this.
-      this.view.clearSelection();
-      this._resultForCurrentValue = null;
-    }
+    // Clear the selection and the cached result, since they refer to the
+    // state before this composition. A new input even will be generated
+    // after this.
+    this.view.clearSelection();
+    this._resultForCurrentValue = null;
 
     // We can't yet retrieve the committed value from the editor, since it isn't
     // completely committed yet. We'll handle it at the next input event.
@@ -7133,8 +7124,7 @@ ${
     if (
       !event.data &&
       !this.#compositionHadText &&
-      this.#compositionClosedPopup &&
-      !UrlbarPrefs.get("keepPanelOpenDuringImeComposition")
+      this.#compositionClosedPopup
     ) {
       this.#compositionState = UrlbarShared.COMPOSITION.NONE;
       this.#compositionClosedPopup = false;

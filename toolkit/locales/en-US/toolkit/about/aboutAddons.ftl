@@ -363,28 +363,6 @@ addon-detail-quarantined-domains-disallow = Don’t Allow
 addon-detail-group-label-quarantined-domains =
     .aria-label = { addon-detail-quarantined-domains-label }
 
-## This is the tooltip text for the recommended badges for an extension in about:addons. The
-## badge is a small icon displayed next to an extension when it is recommended on AMO.
-
-# This string needs to work in the context of other forks that are not Firefox
-# or built by Mozilla. In particular, we do not want to imply that an
-# organisation other than Mozilla or the Firefox team are making the
-# recommendation. As such, we hard code "Firefox" and avoid personalising
-# language like the words "our" or "we".
-addon-badge-recommended4 =
-  .title = Firefox only recommends extensions that meet standards for security and performance
-# We hard code "Mozilla" in the string below because the extensions are built
-# by Mozilla and we don't want forks to display "by Fork".
-addon-badge-line4 =
-  .title = Official extension built by Mozilla. Meets security and performance standards
-# This string needs to work in the context of other forks that are not Firefox
-# or built by Mozilla. In particular, we do not want to imply that an
-# organisation other than Mozilla or the Firefox team are performing the
-# security or performance reviews. As such, we avoid personalising language
-# like the words "our" or "we".
-addon-badge-verified4 =
-  .title = This extension has been reviewed to meet standards for security and performance
-
 ##
 
 available-updates-heading = Available Updates

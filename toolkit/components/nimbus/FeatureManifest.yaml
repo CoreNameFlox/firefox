@@ -6062,18 +6062,6 @@ auto-pip:
         branch: user
         pref: "media.videocontrols.picture-in-picture.enable-when-switching-tabs.enabled"
 
-urlbar-ime-search:
-  description: "Urlbar IME"
-  owner: search-and-suggest-program@mozilla.com
-  hasExposure: false
-  variables:
-    enabled:
-      type: boolean
-      description: Whether or not to keep the urlbar panel open during IME composition.
-      setPref:
-        branch: user
-        pref: "browser.urlbar.keepPanelOpenDuringImeComposition"
-
 web-rtc-global-mute-toggles:
   description: "WebRTC Global Mute Toggles"
   owner: mconley@mozilla.com

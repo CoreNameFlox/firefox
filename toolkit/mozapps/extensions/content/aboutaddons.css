@@ -438,35 +438,6 @@ theme-preview {
   background-size: 23px;
 }
 
-.addon-badge-recommended,
-.addon-badge-line {
-  border: 1px solid #cfcfd8;
-  width: 20px;
-  height: 20px;
-
-  @media (prefers-color-scheme: dark) {
-    border-color: #3a3944;
-  }
-}
-
-.addon-badge-recommended {
-  background-image: url("chrome://global/skin/icons/trophy.svg");
-  background-size: 14px;
-  /* This color will be removed once the icons are updated for Nova. */
-  fill: #ff9400;
-}
-
-.addon-badge-line {
-  background-image: url("chrome://mozapps/skin/extensions/line.svg");
-  background-size: 16px;
-}
-
-.addon-badge-verified {
-  background-color: var(--icon-color-success);
-  background-image: url("chrome://global/skin/icons/check.svg");
-  fill: var(--background-color-canvas);
-}
-
 .theme-enable-button {
   padding-inline: var(--space-small);
 }

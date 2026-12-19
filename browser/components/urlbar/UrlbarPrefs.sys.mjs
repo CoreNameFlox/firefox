@@ -227,9 +227,6 @@ const PREF_URLBAR_DEFAULTS = /** @type {PreferenceDefinition[]} */ ([
   // pref-on CI variant and local testing of the actor path.
   ["ipc.chromeMessagePassing", false],
 
-  // Whether the results panel should be kept open during IME composition.
-  ["keepPanelOpenDuringImeComposition", false],
-
   // Comma-separated list of result types that should trigger keyword-exposure
   // telemetry. Only applies to results with an `exposureTelemetry` value other
   // than `NONE`.
